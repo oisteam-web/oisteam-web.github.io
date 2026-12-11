@@ -32,6 +32,12 @@ The live hub at the site root is **V1**. Version 2 is being built separately at
 - `v2/app.js` — V2's own copy of `js/07-app.js` (tool registry, router and the
   email templates). V2-only tool changes go here so the live V1 hub is unaffected.
   A fix to a tool in `js/07-app.js` must be copied here too until V2 replaces V1.
+- `v2/mockup-builder.html` + `v2/mockup-builder-core.js` — the native **Mockup
+  builder** (CCM EasyView). The hub tool (`#tool=mockup-builder`) builds the
+  links and previews them; `mockup-builder.html` is the shareable page that
+  loads the client's CCM notice script. Link parameters match the original
+  OIS tool (`domain`, `country`, `language`, `behavior`, `banner`,
+  `additional_params`, `execute=1`, `hidesettings=1`).
 - `v2/v2-theme.css` — the V2 design: TrustArc brand palette only (Navy `#000579`,
   Blue `#3699F1`, White, Deep Blue `#000239`, Medium Gray `#DEE6E9`, Light Gray
   `#EEF2F4`, Light Blue `#C3E0FB`, Purple `#3D1B9F`, Pink `#E11A77`), with Pink
