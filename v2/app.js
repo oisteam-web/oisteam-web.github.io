@@ -18,7 +18,7 @@ const DEFAULT_TOOLS = [
     category: "Web tools",
     items: [
       { name: "Banner Generator", desc: "Build consent banners — WCAG-compliant and legacy templates in one place.", url: "#", icon: "accessible", color: "cyan", type: "web", meta: "Banners · CCM + Legacy", native: "banner-generators" },
-      { name: "Mockup Generator", desc: "Spin up cookie banner mockups for customer review.", url: "#", icon: "layout-grid", color: "pink", type: "web", meta: "Mockups · v2.1", native: "mockup-generator" },
+      { name: "Mockup Generator", desc: "Spin up cookie banner mockups for customer review.", url: "https://mockup-preview.trustarc.com/preview/mockup_builder/customer/", icon: "layout-grid", color: "pink", type: "web", meta: "Mockups · TrustArc mockup builder" },
       { name: "CCM Translation Backfill Tool", sidebarName: "Translation Backfill", desc: "Merge raw translation exports back into the standard template.", url: "#", icon: "language", color: "green", type: "web", meta: "CCM · v1.0", native: "backfill-tool" },
       { name: "Tips and Tricks", desc: "OIS FAQs, workarounds, and reference snippets for banners, modals, switches, MAC, CCM Pro, GPC.", url: "#", icon: "star", color: "purple", type: "web", meta: "Reference · 6 sections", native: "tips-tricks", comingSoon: true },
     ]
