@@ -760,7 +760,6 @@ const OIS_MEMBERS = [
   ['jim.batumalake@trustarc.com',   'JLRB'],
   ['kristian.kawaling@trustarc.com','KJAK'],
   ['marc.pena@trustarc.com',        'MEDP'],
-  ['michelle.diaz@trustarc.com',    'MMRD'],
   ['mike.cole@trustarc.com',        'MECMC'],
   ['stephen.terez@trustarc.com',    'SBT'],
 ];
@@ -905,7 +904,7 @@ buildEmailTemplate('qa-template', {
         <label class="field-label" for="qa-checker">QA checker</label>
         <select id="qa-checker" name="qaChecker">
           <option value="">— Select QA —</option>
-          <option value="Archiel">Archiel Escaro</option>
+          <option value="Archel">Archel Escaro</option>
           <option value="Tony">Antonio Canillas</option>
           <option value="Carlyn">Carlyn Orio</option>
           <option value="Jess">Jess Rey Ocon</option>
