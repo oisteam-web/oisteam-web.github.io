@@ -26,7 +26,9 @@ The live hub at the site root is **V1**. Version 2 is being built separately at
 `/v2/` (`v2/index.html`) and is not linked from V1.
 
 - `v2/index.html` — the V2 page. It reuses V1's shared `../css/01–06` and
-  `../js/01–06` files.
+  `../js/01–05` files.
+- `v2/wcag-banner.js` — V2's own copy of `js/06-wcag-banner.js` (WCAG banner
+  code templates), with fixes from the latest banner generator.
 - `v2/app.js` — V2's own copy of `js/07-app.js` (tool registry, router and the
   email templates). V2-only tool changes go here so the live V1 hub is unaffected.
   A fix to a tool in `js/07-app.js` must be copied here too until V2 replaces V1.
