@@ -25,16 +25,19 @@ To rename `index.html`, just rename the file — nothing references it by name.
 The live hub at the site root is **V1**. Version 2 is being built separately at
 `/v2/` (`v2/index.html`) and is not linked from V1.
 
-- `v2/index.html` — the V2 page. It reuses V1's shared `../css/01–06` and `../js/`
-  files, so tool behaviour is identical.
+- `v2/index.html` — the V2 page. It reuses V1's shared `../css/01–06` and
+  `../js/01–06` files.
+- `v2/app.js` — V2's own copy of `js/07-app.js` (tool registry, router and the
+  email templates). V2-only tool changes go here so the live V1 hub is unaffected.
+  A fix to a tool in `js/07-app.js` must be copied here too until V2 replaces V1.
 - `v2/v2-theme.css` — the V2 design: TrustArc brand palette only (Navy `#000579`,
   Blue `#3699F1`, White, Deep Blue `#000239`, Medium Gray `#DEE6E9`, Light Gray
   `#EEF2F4`, Light Blue `#C3E0FB`, Purple `#3D1B9F`, Pink `#E11A77`), with Pink
   reserved for the main action button.
 - `v2-design/` — the original clickable mockup and screenshots.
 
-Because V2 shares V1's JS and CSS, a change to those shared files shows up in
-both versions. To launch V2, move its markup and stylesheet into the root page.
+Because V2 shares V1's other JS and CSS files, a change to those shared files
+shows up in both versions. To launch V2, move its markup and stylesheet into the root page.
 
 ## Structure
 
