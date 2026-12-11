@@ -19,6 +19,7 @@ const DEFAULT_TOOLS = [
     items: [
       { name: "Banner Generator", desc: "Build consent banners — WCAG-compliant and legacy templates in one place.", url: "#", icon: "accessible", color: "cyan", type: "web", meta: "Banners · CCM + Legacy", native: "banner-generators" },
       { name: "Mockup Generator", desc: "Spin up cookie banner mockups for customer review.", url: "https://mockup-preview.trustarc.com/preview/mockup_builder/customer/", icon: "layout-grid", color: "pink", type: "web", meta: "Mockups · TrustArc mockup builder" },
+      { name: "Mockup builder", desc: "Preview a client's Cookie Consent Manager banner and share testing links (CCM EasyView).", url: "#", icon: "world", color: "blue", type: "web", meta: "CCM · EasyView", native: "mockup-builder" },
       { name: "CCM Translation Backfill Tool", sidebarName: "Translation Backfill", desc: "Merge raw translation exports back into the standard template.", url: "#", icon: "language", color: "green", type: "web", meta: "CCM · v1.0", native: "backfill-tool" },
       { name: "Tips and Tricks", desc: "OIS FAQs, workarounds, and reference snippets for banners, modals, switches, MAC, CCM Pro, GPC.", url: "#", icon: "star", color: "purple", type: "web", meta: "Reference · 6 sections", native: "tips-tricks", comingSoon: true },
     ]
@@ -1682,6 +1683,160 @@ TOOL_MODULES['mockup-generator'] = {
 };
 
 // ─── Native: CCM Translation Backfill Tool ─────────────
+TOOL_MODULES['mockup-builder'] = {
+  title: 'Mockup builder',
+  desc: 'Load a client\'s Cookie Consent Manager by domain and share EasyView testing links.',
+  icon: 'world',
+  render(container) {
+    const MB = window.MockupBuilder;
+    const pageUrl = new URL('mockup-builder.html', location.href).href;
+    const opts = (list) => list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    const linkRow = (id, label) => `
+      <div class="field mb-link">
+        <label class="field-label" for="${id}">${label}</label>
+        <div class="mb-link-line">
+          <input type="text" id="${id}" readonly placeholder="Enter a CM domain to build this link" />
+          <button type="button" class="btn-ghost" data-mb-copy="${id}" disabled>${svgIcon('link', 14)} Copy</button>
+          <button type="button" class="btn-ghost" data-mb-open="${id}" disabled>Open</button>
+        </div>
+      </div>`;
+
+    container.innerHTML = `
+      <div class="mb-tool">
+        <div class="tpl-meta">
+          <p class="tpl-meta-note">For testing use only. Loads the client's live CCM notice script for the domain below and builds shareable EasyView links.</p>
+        </div>
+
+        <div class="wcag-grid">
+          <form class="tpl-form" id="mb-form" autocomplete="off">
+            <div class="wcag-section">Settings</div>
+            <div class="field"><label class="field-label" for="mb-domain">CM domain</label><input type="text" id="mb-domain" placeholder="e.g. trustarc.com" /></div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="mb-country">Country code</label>
+                <input type="text" id="mb-country" maxlength="2" placeholder="e.g. us" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="mb-language">Language</label>
+                <select id="mb-language">${opts(MB.LANGUAGES)}</select>
+              </div>
+            </div>
+            <p class="tpl-meta-note mb-hint">If country is blank, geo-IP detection sets it from your location.</p>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="mb-behavior">Behavior</label>
+                <select id="mb-behavior">${opts(MB.BEHAVIORS)}</select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="mb-banner">Banner (if configured)</label>
+                <select id="mb-banner"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+              </div>
+            </div>
+            <p class="tpl-meta-note mb-hint">"Default" uses the behavior for the country above (if any). Implied or Expressed overrides it.</p>
+            <div class="field">
+              <label class="field-label" for="mb-params">Additional parameters</label>
+              <input type="text" id="mb-params" placeholder="e.g. debug=true&amp;cookieLink=…" />
+            </div>
+            <p class="tpl-meta-note mb-hint">Separate parameters with "&amp;", as in a URL. Leading "&amp;"s are trimmed.</p>
+
+            <div class="tpl-actions">
+              <button type="button" class="btn" id="mb-clear">Clear fields</button>
+              <button type="submit" class="btn btn-primary">Load consent manager</button>
+            </div>
+
+            <div class="wcag-section">Links</div>
+            ${linkRow('mb-link', 'Link')}
+            ${linkRow('mb-auto', 'Auto-executing link')}
+            ${linkRow('mb-stealth', 'Stealth auto-executing link*')}
+            <p class="tpl-meta-note mb-hint">*To show the settings on a stealth link, press the "v" key. The "Cookie Preferences" button may not show translated because of browser caching.</p>
+          </form>
+
+          <aside class="wcag-preview">
+            <div class="wcag-tabs">
+              <button type="button" class="wcag-tab active">Preview</button>
+              <div class="wcag-actions">
+                <button type="button" class="btn-ghost" id="mb-newtab" disabled>Open in new tab</button>
+              </div>
+            </div>
+            <div class="wcag-pane active">
+              <div class="mb-empty" id="mb-empty">Enter a CM domain and select <strong>Load consent manager</strong> to preview the banner here.</div>
+              <iframe class="wcag-iframe mb-iframe" id="mb-iframe" name="mb-preview" title="Consent manager preview" hidden></iframe>
+            </div>
+            <div class="tpl-flash" id="mb-flash"></div>
+          </aside>
+        </div>
+      </div>
+    `;
+
+    const $ = id => container.querySelector('#' + id);
+    const flashEl = $('mb-flash');
+    let flashTimer;
+    const flash = (msg) => {
+      flashEl.textContent = msg;
+      flashEl.classList.add('show');
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => flashEl.classList.remove('show'), 2200);
+    };
+
+    const read = () => MB.normalize({
+      domain: $('mb-domain').value,
+      country: $('mb-country').value,
+      language: $('mb-language').value,
+      behavior: $('mb-behavior').value,
+      banner: $('mb-banner').value,
+      additional_params: $('mb-params').value
+    });
+
+    // Keep the three links in step with the form.
+    function updateLinks() {
+      const s = read();
+      const links = s.domain ? MB.buildLinks(pageUrl, s) : { link: '', auto: '', stealth: '' };
+      [['mb-link', links.link], ['mb-auto', links.auto], ['mb-stealth', links.stealth]].forEach(([id, v]) => {
+        $(id).value = v;
+        container.querySelectorAll(`[data-mb-copy="${id}"], [data-mb-open="${id}"]`).forEach(b => { b.disabled = !v; });
+      });
+      return links;
+    }
+
+    function load() {
+      const s = read();
+      if (!s.domain) { flash('Enter a CM domain first.'); $('mb-domain').focus(); return; }
+      const links = updateLinks();
+      // A cache-busting nonce makes each load a fresh page with a fresh CCM script.
+      $('mb-iframe').src = links.stealth + '&_=' + Date.now();
+      $('mb-iframe').hidden = false;
+      $('mb-empty').hidden = true;
+      $('mb-newtab').disabled = false;
+    }
+
+    $('mb-form').addEventListener('submit', (e) => { e.preventDefault(); load(); });
+    $('mb-form').addEventListener('input', updateLinks);
+    $('mb-form').addEventListener('change', updateLinks);
+    $('mb-clear').addEventListener('click', () => {
+      $('mb-form').reset();
+      updateLinks();
+      $('mb-iframe').removeAttribute('src');
+      $('mb-iframe').hidden = true;
+      $('mb-empty').hidden = false;
+      $('mb-newtab').disabled = true;
+    });
+    $('mb-newtab').addEventListener('click', () => window.open($('mb-auto').value, '_blank', 'noopener'));
+
+    container.querySelectorAll('[data-mb-copy]').forEach(btn => btn.addEventListener('click', () => {
+      const input = $(btn.dataset.mbCopy);
+      const done = () => flash('Link copied.');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(done, () => { input.select(); document.execCommand('copy'); done(); });
+      } else { input.select(); document.execCommand('copy'); done(); }
+    }));
+    container.querySelectorAll('[data-mb-open]').forEach(btn => btn.addEventListener('click', () => {
+      window.open($(btn.dataset.mbOpen).value, '_blank', 'noopener');
+    }));
+
+    updateLinks();
+  }
+};
+
 TOOL_MODULES['backfill-tool'] = {
   title: 'CCM Translation Backfill Tool',
   desc: 'Merge raw translation exports back into the standard template — preserves formatting, highlights origins.',
