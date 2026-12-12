@@ -1704,10 +1704,10 @@ TOOL_MODULES['mockup-builder'] = {
     container.innerHTML = `
       <div class="mb-tool">
         <div class="tpl-meta">
-          <p class="tpl-meta-note">For testing use only. Loads the client's live CCM notice script for the domain below and builds shareable EasyView links.</p>
+          <p class="tpl-meta-note">For testing use only. Load consent manager opens the full-page EasyView with the client's live CCM for the domain below. Use the links to share it.</p>
         </div>
 
-        <div class="wcag-grid">
+        <div class="mb-wrap">
           <form class="tpl-form" id="mb-form" autocomplete="off">
             <div class="wcag-section">Settings</div>
             <div class="field"><label class="field-label" for="mb-domain">CM domain</label><input type="text" id="mb-domain" placeholder="e.g. trustarc.com" /></div>
@@ -1751,19 +1751,7 @@ TOOL_MODULES['mockup-builder'] = {
             <p class="tpl-meta-note mb-hint">*To show the settings on a stealth link, press the "v" key. The "Cookie Preferences" button may not show translated because of browser caching.</p>
           </form>
 
-          <aside class="wcag-preview">
-            <div class="wcag-tabs">
-              <button type="button" class="wcag-tab active">Preview</button>
-              <div class="wcag-actions">
-                <button type="button" class="btn-ghost" id="mb-newtab" disabled>Open in new tab</button>
-              </div>
-            </div>
-            <div class="wcag-pane active">
-              <div class="mb-empty" id="mb-empty">Enter a CM domain and select <strong>Load consent manager</strong> to preview the banner here.</div>
-              <iframe class="wcag-iframe mb-iframe" id="mb-iframe" name="mb-preview" title="Consent manager preview" hidden></iframe>
-            </div>
-            <div class="tpl-flash" id="mb-flash"></div>
-          </aside>
+          <div class="tpl-flash" id="mb-flash"></div>
         </div>
       </div>
     `;
@@ -1798,15 +1786,21 @@ TOOL_MODULES['mockup-builder'] = {
       return links;
     }
 
+    // Remember the last settings so "Back to hub" returns to a filled form.
+    const STORE = 'ois-mockup-builder';
+    const fields = { domain: 'mb-domain', country: 'mb-country', language: 'mb-language', behavior: 'mb-behavior', banner: 'mb-banner', additional_params: 'mb-params' };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+      if (saved) Object.keys(fields).forEach(k => { if (saved[k] != null) $(fields[k]).value = saved[k]; });
+    } catch (e) { /* storage unavailable */ }
+
+    // Run the consent manager on the whole page: open the full-page
+    // EasyView (auto-executing link) in this tab.
     function load() {
       const s = read();
       if (!s.domain) { flash('Enter a CM domain first.'); $('mb-domain').focus(); return; }
-      const links = updateLinks();
-      // A cache-busting nonce makes each load a fresh page with a fresh CCM script.
-      $('mb-iframe').src = links.stealth + '&_=' + Date.now();
-      $('mb-iframe').hidden = false;
-      $('mb-empty').hidden = true;
-      $('mb-newtab').disabled = false;
+      try { sessionStorage.setItem(STORE, JSON.stringify(s)); } catch (e) { /* ignore */ }
+      location.assign(MB.buildLinks(pageUrl, s).auto);
     }
 
     $('mb-form').addEventListener('submit', (e) => { e.preventDefault(); load(); });
@@ -1814,13 +1808,9 @@ TOOL_MODULES['mockup-builder'] = {
     $('mb-form').addEventListener('change', updateLinks);
     $('mb-clear').addEventListener('click', () => {
       $('mb-form').reset();
+      try { sessionStorage.removeItem(STORE); } catch (e) { /* ignore */ }
       updateLinks();
-      $('mb-iframe').removeAttribute('src');
-      $('mb-iframe').hidden = true;
-      $('mb-empty').hidden = false;
-      $('mb-newtab').disabled = true;
     });
-    $('mb-newtab').addEventListener('click', () => window.open($('mb-auto').value, '_blank', 'noopener'));
 
     container.querySelectorAll('[data-mb-copy]').forEach(btn => btn.addEventListener('click', () => {
       const input = $(btn.dataset.mbCopy);
