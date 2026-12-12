@@ -34,7 +34,8 @@ The live hub at the site root is **V1**. Version 2 is being built separately at
   A fix to a tool in `js/07-app.js` must be copied here too until V2 replaces V1.
 - `v2/mockup-builder.html` + `v2/mockup-builder-core.js` — the native **Mockup
   builder** (CCM EasyView). The hub tool (`#tool=mockup-builder`) builds the
-  links and previews them; `mockup-builder.html` is the shareable page that
+  links and "Load consent manager" opens `mockup-builder.html`, the full-page,
+  shareable EasyView that
   loads the client's CCM notice script. Link parameters match the original
   OIS tool (`domain`, `country`, `language`, `behavior`, `banner`,
   `additional_params`, `execute=1`, `hidesettings=1`).
