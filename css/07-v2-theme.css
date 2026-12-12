@@ -1,8 +1,7 @@
-/* v2/v2-theme.css
+/* css/07-v2-theme.css
    V2 design — TrustArc brand palette (Style Guide, Jan 2025).
-   Preview only: linked from v2/index.html, loaded after the shared V1
-   stylesheets (../css/01–06) so it overrides them without editing them.
-   The live V1 hub (/index.html) does not load this file.
+   Loaded after css/01–06 so it overrides them without editing them.
+   The V1 backup (/v1/) does not load this file.
 
    Palette (no tints or shades of these are added):
      Navy #000579 · Blue #3699F1 · White #FFFFFF · Deep Blue #000239
