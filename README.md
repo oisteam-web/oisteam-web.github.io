@@ -1,4 +1,4 @@
-# OIS Centralized Hub — v1.0
+# OIS Centralized Hub — V2
 
 Split build of the hub. Generated from the single-file `ois-centralized-hub.html`.
 
@@ -9,8 +9,9 @@ Keep the folder structure intact when hosting — all asset paths are relative:
 ```
 ois_centralized_hub/
 ├── index.html
-├── css/   (6 files)
-└── js/    (7 files)
+├── mockup-builder.html
+├── css/   (7 files)
+└── js/    (8 files)
 ```
 
 > **Trailing slash matters.** Linking to `.../index.html` or to the folder with a
@@ -20,33 +21,29 @@ ois_centralized_hub/
 
 To rename `index.html`, just rename the file — nothing references it by name.
 
-## V2 preview (work in progress)
+## Versions
 
-The live hub at the site root is **V1**. Version 2 is being built separately at
-`/v2/` (`v2/index.html`) and is not linked from V1.
+- **V2 (live)** — the site root (`index.html`). TrustArc brand design, the
+  updated email templates and banner generator, and the native Mockup builder.
+- **V1 (backup)** — `/v1/` is a self-contained copy of V1 (its own `v1/css/`
+  and `v1/js/`), kept as a backup and not linked from the hub. The last V1
+  commit on `main` is `95d4be5`.
+- `/v2/` — redirects only. Old `/v2/` links (including `#tool=…`) and shared
+  `/v2/mockup-builder.html?…` EasyView links forward to the root.
+- `v2-design/` — the original clickable V2 mockup and screenshots.
 
-- `v2/index.html` — the V2 page. It reuses V1's shared `../css/01–06` and
-  `../js/01–05` files.
-- `v2/wcag-banner.js` — V2's own copy of `js/06-wcag-banner.js` (WCAG banner
-  code templates), with fixes from the latest banner generator.
-- `v2/app.js` — V2's own copy of `js/07-app.js` (tool registry, router and the
-  email templates). V2-only tool changes go here so the live V1 hub is unaffected.
-  A fix to a tool in `js/07-app.js` must be copied here too until V2 replaces V1.
-- `v2/mockup-builder.html` + `v2/mockup-builder-core.js` — the native **Mockup
+V2-specific files:
+
+- `css/07-v2-theme.css` — the V2 design: TrustArc brand palette only (Navy
+  `#000579`, Blue `#3699F1`, White, Deep Blue `#000239`, Medium Gray `#DEE6E9`,
+  Light Gray `#EEF2F4`, Light Blue `#C3E0FB`, Purple `#3D1B9F`, Pink `#E11A77`),
+  with Pink reserved for the main action button.
+- `mockup-builder.html` + `js/08-mockup-builder-core.js` — the native **Mockup
   builder** (CCM EasyView). The hub tool (`#tool=mockup-builder`) builds the
-  links and "Load consent manager" opens `mockup-builder.html`, the full-page,
-  shareable EasyView that
-  loads the client's CCM notice script. Link parameters match the original
-  OIS tool (`domain`, `country`, `language`, `behavior`, `banner`,
-  `additional_params`, `execute=1`, `hidesettings=1`).
-- `v2/v2-theme.css` — the V2 design: TrustArc brand palette only (Navy `#000579`,
-  Blue `#3699F1`, White, Deep Blue `#000239`, Medium Gray `#DEE6E9`, Light Gray
-  `#EEF2F4`, Light Blue `#C3E0FB`, Purple `#3D1B9F`, Pink `#E11A77`), with Pink
-  reserved for the main action button.
-- `v2-design/` — the original clickable mockup and screenshots.
-
-Because V2 shares V1's other JS and CSS files, a change to those shared files
-shows up in both versions. To launch V2, move its markup and stylesheet into the root page.
+  links, and "Load consent manager" opens `mockup-builder.html`, the full-page,
+  shareable EasyView that loads the client's CCM notice script. Link
+  parameters match the original OIS tool (`domain`, `country`, `language`,
+  `behavior`, `banner`, `additional_params`, `execute=1`, `hidesettings=1`).
 
 ## Structure
 
@@ -60,6 +57,7 @@ shows up in both versions. To launch V2, move its markup and stylesheet into the
 | `css/04-banner-generator.css` | Banner Generator host styles (was `<style id="bf-styles">`) |
 | `css/05-tips-tricks.css` | Tips & Tricks host styles (was `<style id="tnt-styles">`) |
 | `css/06-tips-overrides.css` | Tips & Tricks font/theme overrides |
+| `css/07-v2-theme.css` | V2 design (TrustArc brand palette); overrides 01–06 |
 
 ### JS — plain `<script src>`, no modules
 
@@ -71,6 +69,7 @@ shows up in both versions. To launch V2, move its markup and stylesheet into the
 | `js/04-mockup-generator.js` | `mountMockupTool()` |
 | `js/05-legacy-banner.js` | Legacy banner template functions |
 | `js/06-wcag-banner.js` | WCAG banner template functions |
+| `js/08-mockup-builder-core.js` | Mockup builder languages, link builder, CCM script URL (`window.MockupBuilder`) |
 | `js/07-app.js` | Icon set, tool registry, router, all `TOOL_MODULES`, start-up |
 
 ## ⚠️ Load order is significant
@@ -92,7 +91,7 @@ The numeric filename prefixes exist to make the required order obvious.
 
 Loaded from CDN in `index.html` — the page needs network access for these:
 
-- Google Fonts — Plus Jakarta Sans, Geist Mono, Instrument Serif (V2 preview also loads Nunito Sans)
+- Google Fonts — Nunito Sans, Plus Jakarta Sans, Geist Mono (the V1 backup uses Instrument Serif)
 - SortableJS 1.15.2 (drag-to-reorder on the home cards)
 
 ## Editing

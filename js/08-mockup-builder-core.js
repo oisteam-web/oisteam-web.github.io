@@ -1,6 +1,6 @@
-/* v2/mockup-builder-core.js
-   Shared by the hub's native "Mockup builder" tool (v2/app.js) and the
-   shareable CCM EasyView page (v2/mockup-builder.html), so both always use the
+/* js/08-mockup-builder-core.js
+   Shared by the hub's native "Mockup builder" tool (js/07-app.js) and the
+   shareable CCM EasyView page (mockup-builder.html), so both always use the
    same language list and the same link format.
 
    Ported from the OIS CM mockup builder (ois_cm_mockup_builder.html).
