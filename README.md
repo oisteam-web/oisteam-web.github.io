@@ -11,7 +11,7 @@ ois_centralized_hub/
 ├── index.html
 ├── mockup-builder.html
 ├── css/   (7 files)
-└── js/    (8 files)
+└── js/    (10 files)
 ```
 
 > **Trailing slash matters.** Linking to `.../index.html` or to the folder with a
@@ -70,7 +70,9 @@ V2-specific files:
 | `js/05-legacy-banner.js` | Legacy banner template functions |
 | `js/06-wcag-banner.js` | WCAG banner template functions |
 | `js/08-mockup-builder-core.js` | Mockup builder languages, link builder, CCM script URL (`window.MockupBuilder`) |
-| `js/07-app.js` | Icon set, tool registry, router, all `TOOL_MODULES`, start-up |
+| `js/07-app.js` | Icon set, tool registry (hub cards and sidebar), router, web-tool `TOOL_MODULES` |
+| `js/09-email-templates.js` | **Email templates** (IT Helpdesk, Platform Support, For Quality Check) and the team/QA lists — edit templates here |
+| `js/10-start.js` | Start-up: renders the hub (must load last) |
 
 ## ⚠️ Load order is significant
 
@@ -84,6 +86,8 @@ V2-specific files:
   `defaultBannerCon`, …) and are **not** ES modules. They rely on classic
   scripts executing top-to-bottom in document order. Adding `type="module"`
   would scope every global and defer execution, breaking `07-app.js`.
+- `09-email-templates.js` must load **after** `07-app.js` (it registers into
+  `TOOL_MODULES`) and `10-start.js` must load **last** (it renders the hub).
 
 The numeric filename prefixes exist to make the required order obvious.
 
