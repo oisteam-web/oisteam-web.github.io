@@ -899,6 +899,7 @@ div.tc-hide {
                 <p id="truste-repop-msg"></p>
             </div>
             <div id="tc-verbiage">
+               <h2 role="heading" aria-level="2">{{[WE VALUE YOUR PRIVACY]}}</h2>
                 <span>{{[Some U.S. state privacy laws offer their residents specific consumer privacy rights, which we respect as described in our&nbsp;]}}{{[Privacy Policy]}}{{[. To opt-out of our making available to third parties information relating to cookies and similar technologies for advertising purposes, select &quot;Decline All&quot;. To exercise other rights you may have related to cookies, select &quot;More Info&quot; or see this&nbsp;]}}<a href="{{[${val11}]}}" target="_blank" id="do-not-sell-link">"{{[Do Not Sell or Share My Personal Information]}}"</a> {{[link.]}}</span>
             </div>
         </div>
