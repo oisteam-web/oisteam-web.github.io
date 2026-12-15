@@ -10,7 +10,7 @@
 
    The hub cards and sidebar entries for these templates are in js/07-app.js
    (DEFAULT_TOOLS, "Email Templates"). Loaded after js/07-app.js (uses
-   TOOL_MODULES, svgIcon and esc from it) and before js/10-start.js.
+   TOOL_MODULES, svgIcon and esc from it) and before js/11-start.js.
    A typo here (missing quote, comma or bracket) can stop the whole hub from
    loading, so test before merging. */
 
