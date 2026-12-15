@@ -11,7 +11,7 @@ ois_centralized_hub/
 ├── index.html
 ├── mockup-builder.html
 ├── css/   (7 files)
-└── js/    (10 files)
+└── js/    (11 files)
 ```
 
 > **Trailing slash matters.** Linking to `.../index.html` or to the folder with a
@@ -67,12 +67,13 @@ V2-specific files:
 | `js/02-tips-pages.js` | `TNT_PAGES` data + `window.toggleVisibility` |
 | `js/03-backfill-tool.js` | `mountBackfillTool()` |
 | `js/04-mockup-generator.js` | `mountMockupTool()` |
-| `js/05-legacy-banner.js` | Legacy banner template functions |
-| `js/06-wcag-banner.js` | WCAG banner template functions |
+| `js/05-legacy-banner.js` | Legacy banner code + verbiage (`legacyDefaultBannerCon`, `legacyStateBannerCon`) |
+| `js/06-wcag-banner.js` | WCAG banner code + **verbiage** (`defaultBannerCon`, `stateBannerCon`) |
 | `js/08-mockup-builder-core.js` | Mockup builder languages, link builder, CCM script URL (`window.MockupBuilder`) |
 | `js/07-app.js` | Icon set, tool registry (hub cards and sidebar), router, web-tool `TOOL_MODULES` |
 | `js/09-email-templates.js` | **Email templates** (IT Helpdesk, Platform Support, For Quality Check) and the team/QA lists — edit templates here |
-| `js/10-start.js` | Start-up: renders the hub (must load last) |
+| `js/10-banner-generator.js` | **Banner Generator forms** (WCAG + Legacy fields, preview, switcher page). Banner code/verbiage is in `05`/`06` |
+| `js/11-start.js` | Start-up: renders the hub (must load last) |
 
 ## ⚠️ Load order is significant
 
@@ -87,7 +88,8 @@ V2-specific files:
   scripts executing top-to-bottom in document order. Adding `type="module"`
   would scope every global and defer execution, breaking `07-app.js`.
 - `09-email-templates.js` must load **after** `07-app.js` (it registers into
-  `TOOL_MODULES`) and `10-start.js` must load **last** (it renders the hub).
+  `TOOL_MODULES`), as must `10-banner-generator.js`, and `11-start.js` must load
+  **last** (it renders the hub).
 
 The numeric filename prefixes exist to make the required order obvious.
 

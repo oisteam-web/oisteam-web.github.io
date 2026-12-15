@@ -1,6 +1,6 @@
-/* js/10-start.js — OIS Centralized Hub V2: start-up.
-   Runs last, after every tool (js/07-app.js) and email template
-   (js/09-email-templates.js) is registered, then renders the hub. */
+/* js/11-start.js — OIS Centralized Hub V2: start-up.
+   Runs last, after every tool (js/07-app.js, js/10-banner-generator.js) and
+   email template (js/09-email-templates.js) is registered, then renders the hub. */
 
 // ─── Boot ───────────────────────────────────────────────
 applyAdminMode();
