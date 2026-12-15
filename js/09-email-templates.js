@@ -233,6 +233,7 @@ const QA_ROSTER = [
   ['stephen.terez@trustarc.com',    'SBT'],
   ['mike.cole@trustarc.com',        'MECMC'],
   ['kristian.kawaling@trustarc.com','KJAK'],
+  ['pearlie.navaja@trustarc.com','PLN'],
 ];
 
 buildEmailTemplate('platform-support', {
