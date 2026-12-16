@@ -1,6 +1,7 @@
 /* js/07-app.js — OIS Centralized Hub V2 (tool registry, router, web tools).
    Email templates: js/09-email-templates.js. Banner Generator forms:
-   js/10-banner-generator.js. Start-up: js/11-start.js.
+   js/10-banner-generator.js. Tips and Tricks: js/11-tips-pages.js.
+   Start-up: js/99-start.js.
    V1 backup lives in /v1/.
    Based on 07-app.js
    Icon set, tool registry, router, all TOOL_MODULES, start-up
@@ -993,65 +994,3 @@ buildQuicklinkCanvas('quicklink-others', {
     { label: 'OIS Team Workforce Calendar', url: 'https://docs.google.com/spreadsheets/d/1OP9KPAGyJEt4QdtRSmWIA8rPRNFB9aX_NcuLVBXrxD4/edit?gid=2062304324#gid=2062304324' },
   ]
 });
-
-// ─── Native: Tips and Tricks (multi-page reference) ─────
-TOOL_MODULES['tips-tricks'] = {
-  title: 'Tips and Tricks',
-  desc: 'OIS FAQs and workarounds — banners, modals, switches, MAC, CCM Pro, GPC.',
-  icon: 'star',
-  render(container) {
-    const tabs = [
-      { slug: 'banner',        label: 'Banner' },
-      { slug: 'modal',         label: 'Modal' },
-      { slug: 'switch',        label: 'Switches' },
-      { slug: 'mac_instances', label: 'MAC' },
-      { slug: 'ccm_pro',       label: 'CCM Pro' },
-      { slug: 'gpc',           label: 'GPC' },
-    ];
-    container.innerHTML = `
-      <div class="tnt-wip-wrap">
-        <div class="tnt-shell" aria-hidden="true">
-          <div class="tpl-meta">
-            <p class="tpl-meta-note">Pick a section below. Each page contains code snippets, screenshots, and tips for the corresponding OIS topic. Click <strong>View Code</strong> / <strong>Preview</strong> buttons inside any section to expand them.</p>
-          </div>
-          <div class="tnt-tabs" role="tablist">
-            ${tabs.map((t, i) => `
-              <button class="tnt-tab${i === 0 ? ' active' : ''}" data-tnt-tab="${t.slug}" role="tab" tabindex="-1">${esc(t.label)}</button>
-            `).join('')}
-          </div>
-          <div class="tnt-host" id="tnt-body"></div>
-        </div>
-        <div class="tnt-wip-overlay" role="status">
-          <div class="tnt-wip-card">
-            <div class="tnt-wip-stripe"></div>
-            <div class="tnt-wip-icon">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-            </div>
-            <h2>Under Construction</h2>
-            <p>We're putting the finishing touches on the OIS Tips &amp; Tricks reference. Check back soon.</p>
-            <span class="tnt-wip-badge"><span class="tnt-wip-dot"></span>Coming Soon</span>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const body = container.querySelector('#tnt-body');
-    const tabButtons = container.querySelectorAll('.tnt-tab');
-
-    function showPage(slug) {
-      tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tntTab === slug));
-      const page = (typeof TNT_PAGES !== 'undefined' && TNT_PAGES[slug]) ? TNT_PAGES[slug] : null;
-      if (!page) {
-        body.innerHTML = `<div class="tpl-empty" style="padding:60px;">Page <code>${esc(slug)}</code> not found.</div>`;
-        return;
-      }
-      body.innerHTML = page.html;
-      body.scrollTop = 0;
-    }
-    tabButtons.forEach(b => b.addEventListener('click', () => showPage(b.dataset.tntTab)));
-    showPage(tabs[0].slug);
-  }
-};
