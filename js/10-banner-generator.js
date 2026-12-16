@@ -13,7 +13,7 @@
 
    The hub card and sidebar entry are in js/07-app.js (DEFAULT_TOOLS,
    "Web tools"). Loaded after js/07-app.js (uses TOOL_MODULES, svgIcon and esc
-   from it) and before js/11-start.js. A typo here (missing quote, comma or
+   from it) and before js/99-start.js. A typo here (missing quote, comma or
    bracket) can stop the whole hub from loading, so test before merging. */
 
 // ─── Native: WCAG Banner Generator ──────────────────────

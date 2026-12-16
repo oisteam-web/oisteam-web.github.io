@@ -64,7 +64,6 @@ V2-specific files:
 | File | Contents |
 |---|---|
 | `js/01-boot.js` | Boot sequence animation (loaded right after the boot markup) |
-| `js/02-tips-pages.js` | `TNT_PAGES` data + `window.toggleVisibility` |
 | `js/03-backfill-tool.js` | `mountBackfillTool()` |
 | `js/04-mockup-generator.js` | `mountMockupTool()` |
 | `js/05-legacy-banner.js` | Legacy banner code + verbiage (`legacyDefaultBannerCon`, `legacyStateBannerCon`) |
@@ -73,7 +72,8 @@ V2-specific files:
 | `js/07-app.js` | Icon set, tool registry (hub cards and sidebar), router, web-tool `TOOL_MODULES` |
 | `js/09-email-templates.js` | **Email templates** (IT Helpdesk, Platform Support, For Quality Check) and the team/QA lists — edit templates here |
 | `js/10-banner-generator.js` | **Banner Generator forms** (WCAG + Legacy fields, preview, switcher page). Banner code/verbiage is in `05`/`06` |
-| `js/11-start.js` | Start-up: renders the hub (must load last) |
+| `js/11-tips-pages.js` | **Tips and Tricks**: the page (tabs, overlay) and the six sections' content (`TNT_PAGES`) |
+| `js/99-start.js` | Start-up: renders the hub (must load last; new files go before it) |
 
 ## ⚠️ Load order is significant
 
@@ -88,8 +88,8 @@ V2-specific files:
   scripts executing top-to-bottom in document order. Adding `type="module"`
   would scope every global and defer execution, breaking `07-app.js`.
 - `09-email-templates.js` must load **after** `07-app.js` (it registers into
-  `TOOL_MODULES`), as must `10-banner-generator.js`, and `11-start.js` must load
-  **last** (it renders the hub).
+  `TOOL_MODULES`), as must `10-banner-generator.js` and `11-tips-pages.js`, and
+  `99-start.js` must load **last** (it renders the hub).
 
 The numeric filename prefixes exist to make the required order obvious.
 
