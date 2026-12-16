@@ -7,8 +7,8 @@
      - WCAG / Legacy switcher page . TOOL_MODULES['banner-generators']
 
    The banner CODE and VERBIAGE are not here. Edit them in:
-     - js/06-wcag-banner.js   defaultBannerCon (Default banner),
-                              stateBannerCon (State banner)
+     - js/06-wcag-banner.js   VARIANTS (Default + State verbiage and button
+                              labels), styles, theme, GPC script
      - js/05-legacy-banner.js legacyDefaultBannerCon, legacyStateBannerCon
 
    The hub card and sidebar entry are in js/07-app.js (DEFAULT_TOOLS,
@@ -32,34 +32,38 @@ TOOL_MODULES['wcag-banner'] = {
           <form class="tpl-form" id="wcag-form">
             <div class="wcag-section">Colors</div>
             <div class="field-row">
-              <div class="field"><label class="field-label" for="w-bg">Background</label><input type="text" id="w-bg" placeholder="#FFFFFF" /></div>
-              <div class="field"><label class="field-label" for="w-text">Text</label><input type="text" id="w-text" placeholder="#1E293B" /></div>
-            </div>
-            <div class="field"><label class="field-label" for="w-ad">Accept / Decline buttons</label><input type="text" id="w-ad" placeholder="linear-gradient(360deg, #000579 -4.26%, #2025A7 97.87%)" /></div>
-            <div class="field-row">
-              <div class="field"><label class="field-label" for="w-adText">Accept/Decline text</label><input type="text" id="w-adText" placeholder="#FFFFFF" /></div>
-              <div class="field"><label class="field-label" for="w-manage">Manage Settings bg</label><input type="text" id="w-manage" placeholder="#FFFFFF" /></div>
+              <div class="field"><label class="field-label" for="w-bg">Background</label><input type="text" id="w-bg" /></div>
+              <div class="field"><label class="field-label" for="w-header">Header text</label><input type="text" id="w-header" /></div>
             </div>
             <div class="field-row">
-              <div class="field"><label class="field-label" for="w-mInfo">More Info text</label><input type="text" id="w-mInfo" placeholder="#000579" /></div>
-              <div class="field"><label class="field-label" for="w-link">Link</label><input type="text" id="w-link" placeholder="#1D4ED8" /></div>
+              <div class="field"><label class="field-label" for="w-text">Text</label><input type="text" id="w-text" /></div>
+              <div class="field"><label class="field-label" for="w-link">Link</label><input type="text" id="w-link" /></div>
             </div>
+            <div class="field"><label class="field-label" for="w-ad">Accept / Decline buttons</label><input type="text" id="w-ad" /></div>
+            <div class="field"><label class="field-label" for="w-adText">Accept/Decline text</label><input type="text" id="w-adText" /></div>
+            <div class="field-row">
+              <div class="field"><label class="field-label" for="w-manageBd">Manage Settings border</label><input type="text" id="w-manageBd" /></div>
+              <div class="field"><label class="field-label" for="w-manage">Manage Settings bg</label><input type="text" id="w-manage" /></div>
+            </div>
+            <div class="field"><label class="field-label" for="w-mInfo">Manage Settings text</label><input type="text" id="w-mInfo" /></div>
+            <div class="field-row">
+              <div class="field"><label class="field-label" for="w-closeBd">Close border</label><input type="text" id="w-closeBd" /></div>
+              <div class="field"><label class="field-label" for="w-closeBg">Close bg</label><input type="text" id="w-closeBg" /></div>
+            </div>
+            <div class="field"><label class="field-label" for="w-closeText">Close text</label><input type="text" id="w-closeText" /></div>
 
             <div class="wcag-section">Layout</div>
             <div class="field-row">
               <div class="field"><label class="field-label" for="w-pos">Position</label><select id="w-pos"><option value="bottom">Bottom</option><option value="center">Center</option><option value="top">Top</option></select></div>
-              <div class="field"><label class="field-label" for="w-logo">TA logo</label><select id="w-logo"><option value="blue">Blue</option><option value="white">White</option><option value="all white">All White</option><option value="none">None</option></select></div>
+              <div class="field"><label class="field-label" for="w-logo">TA logo</label><select id="w-logo"><option value="blue">Blue</option><option value="white">White</option><option value="none">None</option></select></div>
             </div>
             <div class="qa-checks">
               <label><input type="checkbox" id="w-noIcon" /> Hide button icon</label>
               <label><input type="checkbox" id="w-overlay" /> Show overlay</label>
-              <label><input type="checkbox" id="w-close" /> Show close button</label>
             </div>
 
             <div class="wcag-section">Links</div>
-            <div class="field"><label class="field-label" for="w-privacy">Privacy policy link</label><input type="text" id="w-privacy" placeholder="https://trustarc.com/privacy-policy/" /></div>
-            <div class="field"><label class="field-label" for="w-dns">Do not sell link (State banner)</label><input type="text" id="w-dns" placeholder="https://trustarc.com/privacy-policy/" /></div>
-            <div class="field"><label class="field-label" for="w-closeColor">Close button color</label><input type="text" id="w-closeColor" placeholder="#1D4ED8" /></div>
+            <div class="field"><label class="field-label" for="w-privacy">Privacy policy link</label><input type="text" id="w-privacy" /></div>
 
             <div class="tpl-actions">
               <button type="button" class="btn" id="w-clear">Clear fields</button>
@@ -72,6 +76,7 @@ TOOL_MODULES['wcag-banner'] = {
               <button class="wcag-tab active" data-wcag-tab="default">Default banner</button>
               <button class="wcag-tab" data-wcag-tab="state">State banner</button>
               <div class="wcag-actions">
+                <button type="button" class="btn-ghost" id="w-copy-gpc" title="Copy the GPC notification script (used by the State banner)">${svgIcon('link', 14)} GPC code</button>
                 <button type="button" class="btn-ghost" id="w-copy" disabled>${svgIcon('link', 14)} Copy code</button>
               </div>
             </div>
@@ -88,8 +93,9 @@ TOOL_MODULES['wcag-banner'] = {
         </div>
 
         <p class="tpl-meta-note" style="margin-top:18px;">
-          <strong>Note:</strong> If you enable the close button, also include the close-on-click code from
+          <strong>Note:</strong> The banner includes a close button. Also include the close-on-click code from
           <a href="https://choices-sb.truste-svc.net/assets/test/ois/Tips_and_Tricks/banner.html#bannerClose" target="_blank" rel="noopener" style="color:var(--accent);">Tips &amp; Tricks · Close banner on Click X</a>.
+          For the State banner, use <strong>GPC code</strong> to copy the GPC notification script.
         </p>
       </div>
     `;
@@ -98,6 +104,27 @@ TOOL_MODULES['wcag-banner'] = {
     let currentTab = 'default';
     let defaultCode = '';
     let stateCode = '';
+
+    // form input id -> option key (keys match WCAG_DEFAULTS in js/06-wcag-banner.js)
+    const FIELDS = {
+      'w-bg':        'bgColor',
+      'w-header':    'headerTextColor',
+      'w-text':      'textColor',
+      'w-link':      'linkColor',
+      'w-ad':        'buttonBg',      // blank -> default gradient
+      'w-adText':    'buttonText',
+      'w-manageBd':  'moreInfoBd',
+      'w-manage':    'moreInfoBg',
+      'w-mInfo':     'moreInfoText',
+      'w-closeBd':   'closeBd',
+      'w-closeBg':   'closeBg',
+      'w-closeText': 'closeText',
+      'w-privacy':   'privacyPolicyLink'
+    };
+
+    // Placeholders always mirror the real defaults
+    const placeholders = Object.assign({}, WCAG_DEFAULTS, { buttonBg: WCAG_DEFAULT_GRADIENT });
+    Object.keys(FIELDS).forEach(id => { $(id).placeholder = placeholders[FIELDS[id]]; });
 
     const flashEl = $('w-flash');
     let flashTimer;
@@ -108,40 +135,42 @@ TOOL_MODULES['wcag-banner'] = {
       flashTimer = setTimeout(() => flashEl.classList.remove('show'), 2200);
     };
 
+    async function copyText(text, okMsg) {
+      try { await navigator.clipboard.writeText(text); flash(okMsg); }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); document.body.removeChild(ta);
+        flash(ok ? okMsg : 'Copy failed.');
+      }
+    }
+
     function preparePreview(htmlContent) {
-      // Mirror the original: force .tc-track visible, strip {{[ and ]}} sentinels
-      const pos = htmlContent.indexOf('</style>');
-      if (pos !== -1) {
-        htmlContent = htmlContent.slice(0, pos) + '\n.tc-track { display: block !important; }\n' + htmlContent.slice(pos);
-      }
-      const pos2 = htmlContent.indexOf('</style>');
-      if (pos2 !== -1) {
-        htmlContent = htmlContent.slice(0, pos2 + 8) + htmlContent.slice(pos2 + 8).replace(/\{\{\[/g, '').replace(/\]\}\}/g, '');
-      }
-      return htmlContent;
+      // Force .tc-track visible, strip {{[ and ]}} sentinels from the markup (not the CSS)
+      const end = htmlContent.indexOf('</style>');
+      if (end === -1) return htmlContent;
+      const styles = htmlContent.slice(0, end) + '\n.tc-track { display: block !important; }\n';
+      const markup = htmlContent.slice(end).replace(/\{\{\[/g, '').replace(/\]\}\}/g, '');
+      return styles + markup;
+    }
+
+    function readOptions() {
+      const options = {};
+      Object.keys(FIELDS).forEach(id => {
+        const key = FIELDS[id];
+        options[key] = $(id).value.trim() || WCAG_DEFAULTS[key];
+      });
+      options.hideIcons = $('w-noIcon').checked;
+      options.overlay   = $('w-overlay').checked;
+      options.position  = $('w-pos').value;
+      options.logo      = $('w-logo').value;
+      return options;
     }
 
     function generate() {
-      const bg        = $('w-bg').value || '#FFFFFF';
-      const text      = $('w-text').value || '#1E293B';
-      const ad        = $('w-ad').value;
-      const adText    = $('w-adText').value || '#FFFFFF';
-      const manage    = $('w-manage').value || '#FFFFFF';
-      const mInfo     = $('w-mInfo').value || '#000579';
-      const link      = $('w-link').value || '#1D4ED8';
-      const noIcon    = $('w-noIcon').checked;
-      const overlay   = $('w-overlay').checked;
-      const pos       = $('w-pos').value;
-      const privacy   = $('w-privacy').value || 'https://trustarc.com/privacy-policy/';
-      const dns       = $('w-dns').value || 'https://trustarc.com/privacy-policy/';
-      const logo      = $('w-logo').value;
-      const close     = $('w-close').checked;
-      const closeC    = $('w-closeColor').value || '#1D4ED8';
-
-      const posResult = pos === 'bottom' ? 'bottom: 0;' : (pos === 'center' ? 'center' : 'top: 0;');
-
-      defaultCode = defaultBannerCon(bg, text, ad, adText, manage, mInfo, link, noIcon, overlay, posResult, privacy, logo, close, closeC);
-      stateCode   = stateBannerCon(bg, text, ad, adText, manage, mInfo, link, noIcon, overlay, posResult, dns, logo, close, closeC);
+      const options = readOptions();
+      defaultCode = defaultBannerCon(options);
+      stateCode   = stateBannerCon(options);
 
       $('w-code-default').textContent = defaultCode;
       $('w-code-state').textContent   = stateCode;
@@ -173,18 +202,17 @@ TOOL_MODULES['wcag-banner'] = {
       });
     });
 
-    // Copy
-    $('w-copy').addEventListener('click', async () => {
+    // Copy banner code
+    $('w-copy').addEventListener('click', () => {
       const text = currentTab === 'default' ? defaultCode : stateCode;
-      if (!text) return;
-      try { await navigator.clipboard.writeText(text); flash(`Copied ${currentTab} banner code.`); }
-      catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = text; document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); document.body.removeChild(ta);
-        flash(`Copied ${currentTab} banner code.`);
-      }
+      if (text) copyText(text, `Copied ${currentTab} banner code.`);
     });
+
+    // Copy GPC script
+    $('w-copy-gpc').addEventListener('click', () => copyText(WCAG_GPC_CODE, 'Copied GPC code.'));
+
+    // Show a preview on first load (the standalone generator did this too)
+    generate();
   }
 };
 
