@@ -31,6 +31,10 @@ To rename `index.html`, just rename the file — nothing references it by name.
 - `/v2/` — redirects only. Old `/v2/` links (including `#tool=…`) and shared
   `/v2/mockup-builder.html?…` EasyView links forward to the root.
 - `v2-design/` — the original clickable V2 mockup and screenshots.
+- `trustarc-customer/` — customer-facing TrustArc pages hosted on this site
+  (not linked from the hub), e.g. `industrybenchmark.html` (Ads Compliance
+  Manager Industry Benchmark). Migrated as-is; only `http://` links were
+  switched to `https://`.
 
 V2-specific files:
 
