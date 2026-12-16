@@ -1,6 +1,6 @@
 /* js/11-tips-pages.js — OIS Centralized Hub V2: TIPS AND TRICKS.
 
-   Everything for the Tips and Tricks page is in this file:
+   Everything for the Tips and Tricks page is in this file: 
      1. The page: tabs, "Under Construction" overlay, page switching
         (TOOL_MODULES['tips-tricks'], just below).
      2. The content of the six sections (const TNT_PAGES, at the bottom):
