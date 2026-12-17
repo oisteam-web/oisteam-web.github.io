@@ -164,11 +164,18 @@ body {
   font-weight: 800; font-size: 20px; letter-spacing: -0.01em;
   padding-right: 16px; border-right: 1px solid rgba(255,255,255,0.3);
 }
+/* Back to OIS Hub: same pill as the hub's "Back to Home" button */
 .eb-back {
-  margin-left: auto; color: var(--ta-white); font-weight: 700; font-size: 13px;
-  text-decoration: none; padding: 8px 14px; border: 1.5px solid rgba(255,255,255,0.5); border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 0 14px; padding: 7px 14px;
+  border: 1px solid var(--ta-gray-md); border-radius: 999px;
+  background: var(--ta-white); color: var(--text-muted);
+  font-size: 12.5px; font-weight: 600; text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
 }
-.eb-back:hover { background: rgba(255,255,255,0.12); }
+.eb-back:hover { color: var(--ta-navy); border-color: var(--ta-blue); }
+.eb-back:focus-visible { outline: 2px solid var(--ta-blue); outline-offset: 2px; }
+.eb-back svg { flex-shrink: 0; }
 .eb-title { font-weight: 800; font-size: 20px; line-height: 1.2; }
 .eb-sub {
   display: inline-block; margin-top: 4px;
@@ -252,11 +259,11 @@ body {
         <div class="eb-title">Cookie Consent Manager EasyView - OIS Version</div>
         <span class="eb-sub">For testing use only</span>
       </div>
-      <a class="eb-back" id="backToHub" href="index.html#tool=mockup-builder">&larr; Back to OIS Hub</a>
     </div>
   </header>
 
   <main class="eb-main">
+    <a class="eb-back" id="backToHub" href="index.html#tool=mockup-builder"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Back to OIS Hub</a>
     <form class="eb-card" id="settings" autocomplete="off">
       <h2>Settings</h2>
       <div class="eb-grid">
