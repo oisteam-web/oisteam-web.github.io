@@ -188,14 +188,14 @@ body {
 /* Settings and Links side by side on wide screens; stacked below 1024px. */
 .eb-layout { display: flex; gap: 20px; align-items: flex-start; }
 .eb-layout > #settings { flex: 3 1 0; min-width: 0; }
-.eb-layout > #linksArea { flex: 2 1 0; min-width: 0; position: sticky; top: 20px; }
+/* Not sticky/positioned, so the consent manager's banner and overlay always sit above it. */
+.eb-layout > #linksArea { flex: 2 1 0; min-width: 0; }
 .eb-layout > .eb-card { margin-bottom: 0; }
 /* No Links card yet (no domain): keep Settings a comfortable width, centred. */
 .eb-layout:has(> #linksArea.is-hidden) { justify-content: center; }
 .eb-layout:has(> #linksArea.is-hidden) > #settings { flex: 0 1 900px; }
 @media (max-width: 1023px) {
   .eb-layout { flex-direction: column; align-items: stretch; gap: 18px; }
-  .eb-layout > #linksArea { position: static; }
 }
 .eb-card {
   background: var(--ta-white);
