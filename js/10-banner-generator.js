@@ -93,9 +93,7 @@ TOOL_MODULES['wcag-banner'] = {
         </div>
 
         <p class="tpl-meta-note" style="margin-top:18px;">
-          <strong>Note:</strong> The banner includes a close button. Also include the close-on-click code from
-          <a href="https://choices-sb.truste-svc.net/assets/test/ois/Tips_and_Tricks/banner.html#bannerClose" target="_blank" rel="noopener" style="color:var(--accent);">Tips &amp; Tricks · Close banner on Click X</a>.
-          For the State banner, use <strong>GPC code</strong> to copy the GPC notification script.
+          <strong>Note:</strong> For the State banner, use <strong>GPC code</strong> to copy the GPC notification script.
         </p>
       </div>
     `;
