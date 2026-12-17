@@ -157,7 +157,7 @@ body {
 /* Header */
 .eb-header { background: var(--ta-navy); color: var(--ta-white); }
 .eb-header-inner {
-  max-width: 900px; margin: 0 auto; padding: 18px 20px;
+  max-width: 1440px; margin: 0 auto; padding: 18px 24px;
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
 }
 .eb-wordmark {
@@ -184,7 +184,19 @@ body {
 }
 
 /* Main card */
-.eb-main { max-width: 760px; margin: 28px auto; padding: 0 16px; }
+.eb-main { max-width: 1440px; margin: 28px auto; padding: 0 24px; }
+/* Settings and Links side by side on wide screens; stacked below 1024px. */
+.eb-layout { display: flex; gap: 20px; align-items: flex-start; }
+.eb-layout > #settings { flex: 3 1 0; min-width: 0; }
+.eb-layout > #linksArea { flex: 2 1 0; min-width: 0; position: sticky; top: 20px; }
+.eb-layout > .eb-card { margin-bottom: 0; }
+/* No Links card yet (no domain): keep Settings a comfortable width, centred. */
+.eb-layout:has(> #linksArea.is-hidden) { justify-content: center; }
+.eb-layout:has(> #linksArea.is-hidden) > #settings { flex: 0 1 900px; }
+@media (max-width: 1023px) {
+  .eb-layout { flex-direction: column; align-items: stretch; gap: 18px; }
+  .eb-layout > #linksArea { position: static; }
+}
 .eb-card {
   background: var(--ta-white);
   border: 1px solid var(--ta-gray-md);
@@ -233,7 +245,7 @@ body {
   font-size: 12.5px; color: var(--text);
 }
 
-.eb-footer { max-width: 760px; margin: 32px auto 40px; padding: 0 16px; font-size: 13px; color: var(--text-muted); }
+.eb-footer { max-width: 1440px; margin: 32px auto 40px; padding: 0 24px; font-size: 13px; color: var(--text-muted); }
 .eb-footer a, .eb-footer #teconsent a, .eb-footer #irmlink a { color: var(--ta-navy); font-weight: 700; text-decoration: none; }
 .eb-footer a:hover { text-decoration: underline; }
 .eb-footer > div { margin-bottom: 6px; }
@@ -241,6 +253,8 @@ body {
 .is-hidden { display: none !important; }
 
 @media (max-width: 560px) {
+  .eb-main, .eb-footer { padding: 0 16px; }
+  .eb-header-inner { padding: 18px 16px; }
   .eb-wordmark { border-right: 0; padding-right: 0; }
   .eb-link-line { flex-wrap: wrap; }
   .eb-link-line input { flex-basis: 100%; }
@@ -264,6 +278,7 @@ body {
 
   <main class="eb-main">
     <a class="eb-back" id="backToHub" href="index.html#tool=mockup-builder"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Back to OIS Hub</a>
+    <div class="eb-layout">
     <form class="eb-card" id="settings" autocomplete="off">
       <h2>Settings</h2>
       <div class="eb-grid">
@@ -332,6 +347,7 @@ body {
       </div>
       <p class="eb-hint">*To show the settings on a stealth link, press the "v" key.</p>
     </section>
+    </div>
   </main>
 
   <footer class="eb-footer">
