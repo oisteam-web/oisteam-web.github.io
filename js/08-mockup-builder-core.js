@@ -5,7 +5,9 @@
 
    Ported from the OIS CM mockup builder (ois_cm_mockup_builder.html).
    Link parameters are unchanged: domain, country, language, behavior, banner,
-   additional_params, execute=1 (auto-execute), hidesettings=1 (stealth). */
+   additional_params, execute=1 (auto-execute), hidesettings=1 (stealth).
+   Added in V2: text=true|false — adds text=true to the CCM script. On by
+   default, including for links that don't carry it. */
 (function () {
   'use strict';
 
@@ -94,6 +96,7 @@
       language: o.language || 'en',
       behavior: o.behavior || '',
       banner: String(o.banner) === 'false' ? 'false' : 'true',
+      text: String(o.text) === 'false' ? 'false' : 'true',
       additional_params: cleanParams(o.additional_params)
     };
   }
@@ -113,6 +116,7 @@
       language: p.get('language'),
       behavior: p.get('behavior'),
       banner: p.get('banner') || 'true',
+      text: p.get('text') || 'true',
       additional_params: extra
     });
     s.execute = p.get('execute') === '1';
@@ -129,6 +133,7 @@
     p.set('language', s.language);
     p.set('behavior', s.behavior);
     p.set('banner', s.banner);
+    p.set('text', s.text);
     p.set('additional_params', s.additional_params);
     var base = String(pageUrl).split(/[?#]/)[0];
     var link = base + '?' + p.toString();
@@ -145,7 +150,11 @@
       '&country=' + encodeURIComponent(s.country) +
       '&js=nj&noticeType=bb' +
       '&language=' + encodeURIComponent(s.language);
-    return s.additional_params ? url + '&' + s.additional_params : url;
+    if (s.additional_params) url += '&' + s.additional_params;
+    // text=true checkbox (on by default). Skipped if Additional parameters
+    // already sets text=…, so that value wins.
+    if (s.text === 'true' && !/(^|&)text=/.test(s.additional_params)) url += '&text=true';
+    return url;
   }
 
   window.MockupBuilder = {

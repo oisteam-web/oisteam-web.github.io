@@ -196,6 +196,11 @@ body {
 }
 .eb-field input:focus, .eb-field select:focus { outline: none; border-color: var(--ta-blue); box-shadow: 0 0 0 3px var(--ta-blue-lt); }
 .eb-hint { font-size: 12px; color: var(--text-muted); margin: 6px 0 0; }
+.eb-check {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
+  font-size: 13px; font-weight: 700; color: var(--ta-navy); cursor: pointer;
+}
+.eb-check input { width: 16px; height: 16px; accent-color: var(--ta-navy); margin: 0; }
 .eb-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ta-gray-md); flex-wrap: wrap; }
 
 .eb-btn {
@@ -285,6 +290,8 @@ body {
           <label for="additional_params_input_box">Additional parameters</label>
           <input type="text" id="additional_params_input_box" name="additional_params" />
           <p class="eb-hint">Separate parameters with "&amp;", as in a URL. Leading "&amp;"s are trimmed.</p>
+          <label class="eb-check"><input type="checkbox" id="text_enabled" name="text" checked /> text=true</label>
+          <p class="eb-hint">On by default. Adds text=true to the consent manager script.</p>
         </div>
       </div>
       <div class="eb-actions">
@@ -336,7 +343,7 @@ body {
 
   <div id="scriptPlace"></div>
 
-<script src="js/08-mockup-builder-core.js?v=v2-100"></script>
+<script src="js/08-mockup-builder-core.js?v=v2-104"></script>
 <script>
 (function () {
   'use strict';
@@ -360,6 +367,7 @@ body {
   $('cm_behavior').value = state.behavior;
   $('banner_enabled').value = state.banner;
   $('additional_params_input_box').value = state.additional_params;
+  $('text_enabled').checked = state.text !== 'false';
 
   function readForm() {
     return MB.normalize({
@@ -368,7 +376,8 @@ body {
       language: $('hc_lang').value,
       behavior: $('cm_behavior').value,
       banner: $('banner_enabled').value,
-      additional_params: $('additional_params_input_box').value
+      additional_params: $('additional_params_input_box').value,
+      text: $('text_enabled').checked ? 'true' : 'false'
     });
   }
 
