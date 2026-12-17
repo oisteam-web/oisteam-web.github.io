@@ -254,10 +254,6 @@ function buildStyles(t) {
     max-height: calc(100vh - 184px);
 }
 
-#tc-verbiage>p {
-    margin: 0px;
-}
-
 #tc-verbiage h2 {
     color: var(--tc-head-color);
     font-size: 21px;
