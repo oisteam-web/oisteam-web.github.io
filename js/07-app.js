@@ -754,6 +754,10 @@ TOOL_MODULES['mockup-builder'] = {
               <input type="text" id="mb-params" placeholder="e.g. debug=true&amp;cookieLink=…" />
             </div>
             <p class="tpl-meta-note mb-hint">Separate parameters with "&amp;", as in a URL. Leading "&amp;"s are trimmed.</p>
+            <div class="qa-checks mb-checks">
+              <label><input type="checkbox" id="mb-text" checked /> text=true</label>
+            </div>
+            <p class="tpl-meta-note mb-hint">On by default. Adds <code>text=true</code> to the consent manager script. Untick to leave it out.</p>
 
             <div class="tpl-actions">
               <button type="button" class="btn" id="mb-clear">Clear fields</button>
@@ -788,7 +792,8 @@ TOOL_MODULES['mockup-builder'] = {
       language: $('mb-language').value,
       behavior: $('mb-behavior').value,
       banner: $('mb-banner').value,
-      additional_params: $('mb-params').value
+      additional_params: $('mb-params').value,
+      text: $('mb-text').checked ? 'true' : 'false'
     });
 
     // Keep the three links in step with the form.
@@ -808,6 +813,7 @@ TOOL_MODULES['mockup-builder'] = {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
       if (saved) Object.keys(fields).forEach(k => { if (saved[k] != null) $(fields[k]).value = saved[k]; });
+      if (saved && saved.text != null) $('mb-text').checked = saved.text !== 'false';
     } catch (e) { /* storage unavailable */ }
 
     // Run the consent manager on the whole page: open the full-page
