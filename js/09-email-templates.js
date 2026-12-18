@@ -263,13 +263,13 @@ const OIS_MEMBERS = [
 const QA_ROSTER = [
   ['antonio.canillas@trustarc.com', 'AACJ'],
   ['archel.escaro@trustarc.com',    'ASE'],
+  ['carlyn.orio@trustarc.com',      'CCMO'],
   ['jess.ocon@trustarc.com',        'JRGO'],
   ['jim.batumalake@trustarc.com',   'JLRB'],
-  ['stephen.terez@trustarc.com',    'SBT'],
-  ['mike.cole@trustarc.com',        'MECMC'],
   ['kristian.kawaling@trustarc.com','KJAK'],
-  ['pearlie.navaja@trustarc.com','PLN'],
-  ['carlyn.orio@trustarc.com',     'CCMO'],
+  ['mike.cole@trustarc.com',        'MECMC'],
+  ['pearlie.navaja@trustarc.com',   'PLN'],
+  ['stephen.terez@trustarc.com',    'SBT'],
 ];
 // TAM / ATAM dropdown. Taken from Salesforce: active users set as TAM or
 // Backup TAM on 10+ accounts (December 2026), adjusted by the team.
@@ -286,7 +286,7 @@ const TAM_LIST = [
 // Everyone who can file a request: OIS members plus QAs, no duplicates.
 const PS_REQUESTERS = [...OIS_MEMBERS, ...QA_ROSTER]
   .filter(([email], i, all) => all.findIndex(([e]) => e === email) === i)
-  .sort((a, b) => a[1].localeCompare(b[1]));
+  .sort((a, b) => a[0].localeCompare(b[0]));
 const psPersonOptions = list =>
   list.map(([email, code]) => `<option value="${email}|${code}">${code} — ${email}</option>`).join('');
 
