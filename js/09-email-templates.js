@@ -272,12 +272,12 @@ const QA_ROSTER = [
   ['carlyn.orio@trustarc.com',     'CCMO'],
 ];
 // TAM / ATAM dropdown. Taken from Salesforce: active users set as TAM or
-// Backup TAM on 10+ accounts (December 2026). Add or remove names here;
-// anyone missing can still be typed in with "Other".
+// Backup TAM on 10+ accounts (December 2026), adjusted by the team.
+// Add or remove names here; anyone missing can be typed in with "Other".
 const TAM_LIST = [
   'Amit Lath', 'Carmen Chan', 'Cherry Landiza', 'Denner Galhardi',
-  'Djanine Tara Tomelden', 'Fayne Bagaipo', 'Gerard Aziz Puthiyaveetil',
-  'Gioly Bacang', 'Glenn Samporna', 'Jade Lagasca', 'Joshua Silao',
+  'Djanine Tara Tomelden', 'Fayne Bagaipo', 'Gioly Bacang',
+  'Glenn Samporna', 'Haissam Yebahi', 'Jade Lagasca', 'Joshua Silao',
   'Junno Mutia', 'Ken Du', 'Kripa Joshi', 'Leticia De Souza',
   'Lucas Monteiro', 'Matthew Dunn', 'Matthew Seiwert', 'Nicole Valle',
   'Nilmark Arcaya', 'Radu Turcu', 'Tavlin Sekhon',
