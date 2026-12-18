@@ -43,7 +43,9 @@ function formatLongDate(s) {
  *   title, desc, icon,
  *   sendTo, copyTo, note,             // optional meta strip
  *   hasSubject (bool),                // shows a subject line above the preview body
- *   formHTML (string),                // raw form fields HTML
+ *   formHTML (string),                // raw form fields HTML; add data-req to a
+ *                                     // field to make it required (highlighted
+ *                                     // when empty on Generate, if visible)
  *   onGenerate(formEl) → { subject?, body },  // returns the rendered email
  *   applyDefaults(formEl)?,           // called on mount + after clear
  *   onMount(formEl, container)?       // wire up extra interactive bits (dynamic field adds etc.)
@@ -115,8 +117,40 @@ function buildEmailTemplate(slug, opts) {
         if (copySubBtn) copySubBtn.disabled = true;
       };
 
+      // Required fields: anything marked data-req that is visible and empty.
+      const fieldOf = el => el.closest('.field') || el.parentElement;
+      const clearInvalid = el => {
+        fieldOf(el).classList.remove('is-invalid');
+        el.removeAttribute('aria-invalid');
+      };
+      const clearAllInvalid = () => form.querySelectorAll('[data-req]').forEach(clearInvalid);
+      const markMissing = () => {
+        clearAllInvalid();
+        const missing = [...form.querySelectorAll('[data-req]')]
+          .filter(el => el.offsetParent !== null && !String(el.value || '').trim());
+        missing.forEach(el => {
+          fieldOf(el).classList.add('is-invalid');
+          el.setAttribute('aria-invalid', 'true');
+        });
+        return missing;
+      };
+      // The highlight goes away as soon as the field is filled in.
+      const onFill = e => {
+        const el = e.target.closest('[data-req]');
+        if (el && String(el.value || '').trim()) clearInvalid(el);
+      };
+      form.addEventListener('input', onFill);
+      form.addEventListener('change', onFill);
+
       form.addEventListener('submit', e => {
         e.preventDefault();
+        const missing = markMissing();
+        if (missing.length) {
+          missing[0].focus();
+          flash(missing.length === 1 ? 'Please fill in the highlighted required field.'
+                                     : `Please fill in the ${missing.length} highlighted required fields.`);
+          return;
+        }
         const result = opts.onGenerate(form);
         if (!result) { flash('Please fill in the required fields.'); return; }
         body.innerHTML = result.body || '';
@@ -128,6 +162,7 @@ function buildEmailTemplate(slug, opts) {
 
       clearBtn.addEventListener('click', () => {
         form.reset();
+        clearAllInvalid();
         if (opts.applyDefaults) opts.applyDefaults(form);
         resetPreview();
         flash('Fields cleared.');
@@ -253,7 +288,7 @@ buildEmailTemplate('platform-support', {
   formHTML: `
     <div class="field">
       <label class="field-label" for="ps-subject">Subject</label>
-      <select id="ps-subject" name="subject">
+      <select id="ps-subject" name="subject" data-req>
         <option value="">— Select —</option>
         <option value="OIS Access Provision">OIS Access Provision</option>
         <option value="OIS Access Provision India Server">OIS Access Provision India Server</option>
@@ -283,14 +318,14 @@ buildEmailTemplate('platform-support', {
     <div class="field-row" data-ps-row="oisMember">
       <div class="field">
         <label class="field-label" for="ps-oisMember">Assigned OIS</label>
-        <select id="ps-oisMember" name="oisMember">
+        <select id="ps-oisMember" name="oisMember" data-req>
           <option value="">— Select —</option>
           ${psPersonOptions(OIS_MEMBERS)}
         </select>
       </div>
       <div class="field">
         <label class="field-label" for="ps-qaWeek">QA of the week</label>
-        <select id="ps-qaWeek" name="qaWeek">
+        <select id="ps-qaWeek" name="qaWeek" data-req>
           <option value="">— Select —</option>
           ${psPersonOptions(QA_ROSTER)}
         </select>
@@ -301,7 +336,7 @@ buildEmailTemplate('platform-support', {
       <div class="field-row">
         <div class="field">
           <label class="field-label" for="ps-requester">Your name</label>
-          <select id="ps-requester" name="requester">
+          <select id="ps-requester" name="requester" data-req>
             <option value="">— Select —</option>
             ${psPersonOptions(PS_REQUESTERS)}
           </select>
@@ -332,7 +367,7 @@ buildEmailTemplate('platform-support', {
       </div>
       <div class="field">
         <label class="field-label" for="ps-reason">Reason for additional access</label>
-        <textarea id="ps-reason" name="reason" rows="3" placeholder="e.g. QA of the week is on leave; covering the QA for this case"></textarea>
+        <textarea id="ps-reason" name="reason" data-req rows="3" placeholder="e.g. QA of the week is on leave; covering the QA for this case"></textarea>
       </div>
     </div>
     <div class="field">
@@ -449,7 +484,7 @@ buildEmailTemplate('qa-template', {
     <div class="field-row">
       <div class="field">
         <label class="field-label" for="qa-checker">QA checker</label>
-        <select id="qa-checker" name="qaChecker">
+        <select id="qa-checker" name="qaChecker" data-req>
           <option value="">— Select QA —</option>
           <option value="Archel">Archel Escaro</option>
           <option value="Tony">Antonio Canillas</option>

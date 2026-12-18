@@ -2667,3 +2667,28 @@ body.drawer-open { overflow: hidden; }
 [data-theme="dark"] .tpl-form select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A9B6D6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
 }
+
+/* ─── Email templates: required fields ─────────────────────────────── */
+/* A small asterisk on required labels, and a pink outline plus
+   "Required" note when Generate is clicked with the field empty. */
+.tpl-form .field:has([data-req]) > .field-label::after {
+  content: " *";
+  color: var(--req-color, #E11A77);
+}
+.tpl-form .field.is-invalid > .field-label { color: var(--req-color, #E11A77) !important; }
+[data-theme] .tpl-form .field.is-invalid input,
+[data-theme] .tpl-form .field.is-invalid select,
+[data-theme] .tpl-form .field.is-invalid textarea {
+  border-color: var(--req-color, #E11A77) !important;
+  box-shadow: 0 0 0 3px rgba(225, 26, 119, 0.18) !important;
+}
+.tpl-form .field.is-invalid::after {
+  content: "Required";
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--req-color, #E11A77);
+}
+/* Lighter pink on dark backgrounds so the text keeps its contrast. */
+[data-theme="dark"] .tpl-form { --req-color: #FF6BAA; }
