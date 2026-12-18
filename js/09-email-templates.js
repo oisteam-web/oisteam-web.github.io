@@ -271,6 +271,18 @@ const QA_ROSTER = [
   ['pearlie.navaja@trustarc.com','PLN'],
   ['carlyn.orio@trustarc.com',     'CCMO'],
 ];
+// TAM / ATAM dropdown. Taken from Salesforce: active users set as TAM or
+// Backup TAM on 10+ accounts (December 2026). Add or remove names here;
+// anyone missing can still be typed in with "Other".
+const TAM_LIST = [
+  'Amit Lath', 'Carmen Chan', 'Cherry Landiza', 'Denner Galhardi',
+  'Djanine Tara Tomelden', 'Fayne Bagaipo', 'Gerard Aziz Puthiyaveetil',
+  'Gioly Bacang', 'Glenn Samporna', 'Jade Lagasca', 'Joshua Silao',
+  'Junno Mutia', 'Ken Du', 'Kripa Joshi', 'Leticia De Souza',
+  'Lucas Monteiro', 'Matthew Dunn', 'Matthew Seiwert', 'Nicole Valle',
+  'Nilmark Arcaya', 'Radu Turcu', 'Tavlin Sekhon',
+];
+
 // Everyone who can file a request: OIS members plus QAs, no duplicates.
 const PS_REQUESTERS = [...OIS_MEMBERS, ...QA_ROSTER]
   .filter(([email], i, all) => all.findIndex(([e]) => e === email) === i)
@@ -299,7 +311,7 @@ buildEmailTemplate('platform-support', {
     </div>
     <div class="field">
       <label class="field-label" for="ps-product">Case product</label>
-      <select id="ps-product" name="product">
+      <select id="ps-product" name="product" data-req>
         <option value="CCMAdv">CCM Advanced</option>
         <option value="CCMAdv (Consolidated)">CCM Advanced (Consolidated)</option>
         <option value="SSCCM">CCM Advanced with Self-Service View</option>
@@ -308,11 +320,11 @@ buildEmailTemplate('platform-support', {
     </div>
     <div class="field">
       <label class="field-label" for="ps-account">Account name</label>
-      <input type="text" id="ps-account" name="account" />
+      <input type="text" id="ps-account" name="account" data-req />
     </div>
     <div class="field" data-ps-row="urlLimit" style="display:none;">
       <label class="field-label" for="ps-urlLimit">Website URL limit</label>
-      <input type="number" id="ps-urlLimit" name="urlLimit" min="1" />
+      <input type="number" id="ps-urlLimit" name="urlLimit" data-req min="1" />
     </div>
     <p class="tpl-meta-note ps-note" data-ps-row="accessNote">Request access only for the assigned OIS and the QA of the week. A backup QA or peer reviewer files their own request with the reason, using <strong>OIS Access Provision – Additional Reviewer</strong>.</p>
     <div class="field-row" data-ps-row="oisMember">
@@ -343,7 +355,7 @@ buildEmailTemplate('platform-support', {
         </div>
         <div class="field">
           <label class="field-label" for="ps-role">Role</label>
-          <select id="ps-role" name="role">
+          <select id="ps-role" name="role" data-req>
             <option value="Backup QA">Backup QA</option>
             <option value="Peer Reviewer">Peer reviewer</option>
           </select>
@@ -352,14 +364,14 @@ buildEmailTemplate('platform-support', {
       <div class="field-row">
         <div class="field">
           <label class="field-label" for="ps-server">Server</label>
-          <select id="ps-server" name="server">
-            <option value="">Standard</option>
+          <select id="ps-server" name="server" data-req>
+            <option value="Standard">Standard</option>
             <option value="India Server">India server</option>
           </select>
         </div>
         <div class="field">
           <label class="field-label" for="ps-caseOwner">Assigned OIS</label>
-          <select id="ps-caseOwner" name="caseOwner">
+          <select id="ps-caseOwner" name="caseOwner" data-req>
             <option value="">— Select —</option>
             ${psPersonOptions(OIS_MEMBERS)}
           </select>
@@ -372,7 +384,15 @@ buildEmailTemplate('platform-support', {
     </div>
     <div class="field">
       <label class="field-label" for="ps-tam">TAM / ATAM</label>
-      <input type="text" id="ps-tam" name="tam" />
+      <select id="ps-tam" name="tam" data-req>
+        <option value="">— Select —</option>
+        ${TAM_LIST.map(n => `<option value="${n}">${n}</option>`).join('')}
+        <option value="__other">Other (type name)</option>
+      </select>
+    </div>
+    <div class="field" data-ps-row="tamOther" style="display:none;">
+      <label class="field-label" for="ps-tamOther">TAM / ATAM name</label>
+      <input type="text" id="ps-tamOther" name="tamOther" data-req />
     </div>
   `,
   onMount(form) {
@@ -381,7 +401,10 @@ buildEmailTemplate('platform-support', {
     const oisRow = form.querySelector('[data-ps-row="oisMember"]');
     const noteRow = form.querySelector('[data-ps-row="accessNote"]');
     const revRow = form.querySelector('[data-ps-row="reviewer"]');
+    const tamSel = form.querySelector('#ps-tam');
+    const tamOtherRow = form.querySelector('[data-ps-row="tamOther"]');
     function refresh() {
+      tamOtherRow.style.display = tamSel.value === '__other' ? '' : 'none';
       const v = sub.value;
       const showUrl = v === 'Additional Web Site Url Limit';
       const showOis = v === 'OIS Access Provision' || v === 'OIS Access Provision India Server';
@@ -391,6 +414,7 @@ buildEmailTemplate('platform-support', {
       revRow.style.display = v === 'Additional Reviewer Access' ? '' : 'none';
     }
     sub.addEventListener('change', refresh);
+    tamSel.addEventListener('change', refresh);
     // "Clear fields" resets the subject; hide its extra fields after the reset.
     form.addEventListener('reset', () => setTimeout(refresh));
     refresh();
@@ -401,7 +425,8 @@ buildEmailTemplate('platform-support', {
     if (!subject) return null;
     const product = d.product || '';
     const account = (d.account || '').trim();
-    const tam = (d.tam || '').trim();
+    // Greet the TAM by first name; a name typed under "Other" is used as is.
+    const tam = d.tam === '__other' ? (d.tamOther || '').trim() : (d.tam || '').split(' ')[0];
     const urlLimit = (d.urlLimit || '').trim();
     const [oisEmail, oisCode] = (d.oisMember || '').split('|');
 
@@ -441,7 +466,7 @@ ${rolesBlock}`;
       const reason = (d.reason || '').trim();
       const role = d.role || 'Backup QA';
       if (!reqEmail || !reason) return null;
-      const server = d.server ? ` ${d.server}` : '';
+      const server = d.server === 'India Server' ? ' India Server' : '';
       return {
         subject: `OIS Access Provision${server} – ${role} [${product}] – ${account}`,
         body: `Hi Platform Support Team,<br><br>
