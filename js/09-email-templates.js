@@ -261,29 +261,27 @@ buildEmailTemplate('platform-support', {
         <option value="Enable WCAG Template">Enable WCAG Template</option>
       </select>
     </div>
-    <div class="field-row">
-      <div class="field">
-        <label class="field-label" for="ps-product">Case product</label>
-        <select id="ps-product" name="product">
-          <option value="CCMAdv">CCM Advanced</option>
-          <option value="CCMAdv (Consolidated)">CCM Advanced (Consolidated)</option>
-          <option value="SSCCM">CCM Advanced with Self-Service View</option>
-          <option value="CCMPro">CCM Professional</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field-label" for="ps-account">Account name</label>
-        <input type="text" id="ps-account" name="account" />
-      </div>
+    <div class="field">
+      <label class="field-label" for="ps-product">Case product</label>
+      <select id="ps-product" name="product">
+        <option value="CCMAdv">CCM Advanced</option>
+        <option value="CCMAdv (Consolidated)">CCM Advanced (Consolidated)</option>
+        <option value="SSCCM">CCM Advanced with Self-Service View</option>
+        <option value="CCMPro">CCM Professional</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="ps-account">Account name</label>
+      <input type="text" id="ps-account" name="account" />
     </div>
     <div class="field" data-ps-row="urlLimit" style="display:none;">
       <label class="field-label" for="ps-urlLimit">Website URL limit</label>
       <input type="number" id="ps-urlLimit" name="urlLimit" min="1" />
     </div>
-    <p class="tpl-meta-note ps-note" data-ps-row="accessNote">Request access only for the assigned specialist and the QA of the week. A backup QA or peer reviewer files their own request with the reason, using <strong>OIS Access Provision – Additional Reviewer</strong>.</p>
+    <p class="tpl-meta-note ps-note" data-ps-row="accessNote">Request access only for the assigned OIS and the QA of the week. A backup QA or peer reviewer files their own request with the reason, using <strong>OIS Access Provision – Additional Reviewer</strong>.</p>
     <div class="field-row" data-ps-row="oisMember">
       <div class="field">
-        <label class="field-label" for="ps-oisMember">Assigned specialist</label>
+        <label class="field-label" for="ps-oisMember">Assigned OIS</label>
         <select id="ps-oisMember" name="oisMember">
           <option value="">— Select —</option>
           ${psPersonOptions(OIS_MEMBERS)}
@@ -324,7 +322,7 @@ buildEmailTemplate('platform-support', {
           </select>
         </div>
         <div class="field">
-          <label class="field-label" for="ps-caseOwner">Assigned specialist</label>
+          <label class="field-label" for="ps-caseOwner">Assigned OIS</label>
           <select id="ps-caseOwner" name="caseOwner">
             <option value="">— Select —</option>
             ${psPersonOptions(OIS_MEMBERS)}
@@ -381,7 +379,7 @@ Cookie Consent Manager Reporting: User<br>
 WMM: Internal<br><br>
 Hi ${esc(tam)}, for your information.`;
 
-    // Access is requested only for the assigned specialist and the QA of the
+    // Access is requested only for the assigned OIS and the QA of the
     // week. Backup QAs and peer reviewers use "Additional Reviewer Access".
     const accessBody = () => {
       const same = oisEmail === qaEmail;
@@ -411,7 +409,7 @@ ${rolesBlock}`;
       return {
         subject: `OIS Access Provision${server} – ${role} [${product}] – ${account}`,
         body: `Hi Platform Support Team,<br><br>
-I am the <strong>${esc(role)}</strong> for the <strong>${esc(account)}</strong> account${ownEmail ? ` (assigned specialist: ${esc(ownEmail)})` : ''}. Please confirm whether I currently have access and the necessary permissions to perform CCM modifications for this account.<br><br>
+I am the <strong>${esc(role)}</strong> for the <strong>${esc(account)}</strong> account${ownEmail ? ` (assigned OIS: ${esc(ownEmail)})` : ''}. Please confirm whether I currently have access and the necessary permissions to perform CCM modifications for this account.<br><br>
 <strong>Reason for additional access:</strong> ${esc(reason).replace(/\n/g, '<br>')}<br><br>
 Additionally, please confirm if this is the correct account that we should <strong>switch to</strong> when performing the modifications in the platform.<br><br>
 <strong>${esc(role)}:</strong><br>${person(reqEmail, reqCode)}<br>
