@@ -311,6 +311,8 @@ body::after {
   margin-top: 6px;
   line-height: 1.45;
 }
+/* Platform Support: rule reminder above the people pickers */
+.tpl-form .ps-note { margin: 0 0 14px; }
 .tpl-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
