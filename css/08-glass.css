@@ -1,0 +1,243 @@
+/* css/08-glass.css — V2 "embossed glass" layer (light + dark).
+   Loaded after css/07-v2-theme.css and overrides it. Remove this file's
+   <link> in index.html to go back to the flat V2 look.
+
+   Recipe, applied to every panel:
+     - a soft TrustArc-colour gradient behind the page, so the glass has
+       something to frost;
+     - translucent panel fill + backdrop blur (frosted glass);
+     - a bright top inner edge and a faint bottom inner edge (embossed look);
+     - a soft outer shadow to lift the panel off the page.
+   Text contrast: panels stay mostly opaque (light ~72%, dark ~60% fill over
+   a dark page), so body text keeps WCAG AA contrast. Browsers without
+   backdrop-filter and users who ask for less transparency get solid panels. */
+
+/* ══ Glass tokens ═══════════════════════════════════════════════════ */
+:root[data-theme="light"] {
+  --glass-page:
+    radial-gradient(1100px 700px at 8% -10%, rgba(54,153,241,0.22), transparent 60%),
+    radial-gradient(900px 650px at 100% 0%, rgba(61,27,159,0.12), transparent 60%),
+    radial-gradient(1000px 800px at 70% 110%, rgba(195,224,251,0.75), transparent 60%),
+    linear-gradient(180deg, #F3F6FA 0%, #E9EEF6 100%);
+  --glass-bg: rgba(255,255,255,0.62);
+  --glass-bg-strong: rgba(255,255,255,0.78);
+  --glass-bg-input: rgba(255,255,255,0.72);
+  --glass-border: rgba(255,255,255,0.75);
+  --glass-edge: rgba(0,5,121,0.08);
+  --glass-emboss: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(0,5,121,0.06);
+  --glass-shadow: 0 1px 2px rgba(0,5,121,0.05), 0 10px 30px rgba(0,5,121,0.08);
+  --glass-shadow-hover: 0 2px 4px rgba(0,5,121,0.06), 0 18px 44px rgba(0,5,121,0.14);
+  --glass-blur: blur(18px) saturate(160%);
+  --glass-topbar: rgba(255,255,255,0.66);
+  --glass-sidebar: linear-gradient(180deg, rgba(0,5,121,0.88), rgba(0,2,57,0.92));
+  --glass-sidebar-edge: rgba(255,255,255,0.10);
+}
+:root[data-theme="dark"] {
+  --glass-page:
+    radial-gradient(1100px 700px at 5% -10%, rgba(54,153,241,0.26), transparent 60%),
+    radial-gradient(900px 700px at 100% 10%, rgba(61,27,159,0.38), transparent 60%),
+    radial-gradient(1000px 800px at 60% 120%, rgba(0,5,121,0.85), transparent 60%),
+    linear-gradient(180deg, #000239 0%, #00012A 100%);
+  --glass-bg: rgba(16,22,106,0.42);
+  --glass-bg-strong: rgba(16,22,106,0.58);
+  --glass-bg-input: rgba(0,2,57,0.45);
+  --glass-border: rgba(195,224,251,0.16);
+  --glass-edge: rgba(0,0,0,0.35);
+  --glass-emboss: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.35);
+  --glass-shadow: 0 1px 2px rgba(0,0,0,0.35), 0 12px 32px rgba(0,0,0,0.35);
+  --glass-shadow-hover: 0 2px 4px rgba(0,0,0,0.4), 0 20px 48px rgba(0,0,0,0.5);
+  --glass-blur: blur(20px) saturate(150%);
+  --glass-topbar: rgba(0,2,57,0.55);
+  --glass-sidebar: linear-gradient(180deg, rgba(0,5,121,0.55), rgba(0,1,42,0.72));
+  --glass-sidebar-edge: rgba(195,224,251,0.12);
+}
+
+/* ══ Page backdrop ═══════════════════════════════════════════════════ */
+:root[data-theme] body {
+  background: var(--glass-page);
+  background-attachment: fixed;
+}
+
+/* ══ Top bar and sidebar: frosted, page glow shows through ══════════ */
+:root[data-theme] .topbar {
+  background: var(--glass-topbar);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-emboss), 0 4px 20px rgba(0,5,121,0.06);
+}
+:root[data-theme] .sidebar {
+  background: var(--glass-sidebar);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--glass-sidebar-edge);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,0.06);
+}
+:root[data-theme] .nav-item.active {
+  background: rgba(255,255,255,0.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -1px 0 rgba(0,0,0,0.2);
+}
+
+/* ══ Glass panels: cards, tool forms, previews, info strips ══════════ */
+:root[data-theme] .card,
+:root[data-theme] .tpl-form,
+:root[data-theme] .tpl-preview,
+:root[data-theme] .wcag-preview,
+:root[data-theme] .tpl-meta {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-emboss), var(--glass-shadow);
+}
+/* css/02-app.css forces a solid light-mode form panel with !important;
+   undo that only where blur works (otherwise the solid panel stays). */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme="light"] .tpl-form {
+    background: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+  }
+}
+:root[data-theme] .card:hover {
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-emboss), var(--glass-shadow-hover);
+}
+:root[data-theme] .card-soon { background: var(--glass-bg); opacity: 0.85; }
+:root[data-theme] .card-add {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Hero: navy glass with a light sheen across the top */
+:root[data-theme] .v2-hero {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0) 55%),
+    linear-gradient(120deg, rgba(0,5,121,0.92), rgba(61,27,159,0.82));
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(0,0,0,0.25), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Icon tiles: small embossed glass chips */
+:root[data-theme] .icon-tile,
+:root[data-theme] .tool-header .tool-icon-large {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -1px 0 rgba(0,5,121,0.08);
+}
+:root[data-theme="dark"] .icon-tile,
+:root[data-theme="dark"] .tool-header .tool-icon-large {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.3);
+}
+
+/* ══ Controls: search, filters, pills, inputs ═══════════════════════ */
+:root[data-theme] .search-input,
+:root[data-theme] .filter,
+:root[data-theme] .tool-header .back-btn,
+:root[data-theme] .icon-btn {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-emboss), 0 2px 8px rgba(0,5,121,0.05);
+}
+:root[data-theme] .filter.active {
+  background: var(--ta-navy);
+  border-color: var(--ta-navy);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 12px rgba(0,5,121,0.2);
+}
+:root[data-theme="dark"] .filter.active {
+  background: var(--ta-blue);
+  border-color: var(--ta-blue);
+}
+
+/* The search box's blur would otherwise paint over its magnifier icon. */
+:root[data-theme] .search-icon { z-index: 2; }
+
+/* Inputs read as recessed glass wells (inner shadow at the top) */
+:root[data-theme] .tpl-form input[type="text"],
+:root[data-theme] .tpl-form input[type="email"],
+:root[data-theme] .tpl-form input[type="number"],
+:root[data-theme] .tpl-form input[type="url"],
+:root[data-theme] .tpl-form input[type="date"],
+:root[data-theme] .tpl-form input:not([type]),
+:root[data-theme] .tpl-form select,
+:root[data-theme] .tpl-form textarea {
+  background: var(--glass-bg-input);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 2px rgba(0,5,121,0.08), 0 1px 0 rgba(255,255,255,0.6);
+}
+:root[data-theme="dark"] .tpl-form input[type="text"],
+:root[data-theme="dark"] .tpl-form input[type="email"],
+:root[data-theme="dark"] .tpl-form input[type="number"],
+:root[data-theme="dark"] .tpl-form input[type="url"],
+:root[data-theme="dark"] .tpl-form input[type="date"],
+:root[data-theme="dark"] .tpl-form input:not([type]),
+:root[data-theme="dark"] .tpl-form select,
+:root[data-theme="dark"] .tpl-form textarea {
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.06);
+}
+:root[data-theme] .tpl-form input:focus,
+:root[data-theme] .tpl-form select:focus,
+:root[data-theme] .tpl-form textarea:focus {
+  border-color: var(--ta-blue);
+  box-shadow: inset 0 1px 2px rgba(0,5,121,0.08), var(--v2-focus);
+}
+:root[data-theme] .qa-checks label {
+  background: var(--glass-bg-input);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-emboss);
+}
+
+/* ══ Buttons: glossy pink main action, glass secondary ══════════════ */
+:root[data-theme] .btn-primary {
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.15), 0 6px 16px rgba(225,26,119,0.28);
+}
+:root[data-theme] .btn-primary:hover {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.15), 0 8px 22px rgba(225,26,119,0.36);
+}
+:root[data-theme] .btn:not(.btn-primary),
+:root[data-theme] .btn-ghost {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-emboss);
+}
+:root[data-theme] .btn-primary:focus-visible,
+:root[data-theme] .btn:focus-visible,
+:root[data-theme] .btn-ghost:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* ══ Fallbacks ══════════════════════════════════════════════════════ */
+/* No backdrop blur support: use solid panels so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme] .card,
+  :root[data-theme] .tpl-form,
+  :root[data-theme] .tpl-preview,
+  :root[data-theme] .wcag-preview,
+  :root[data-theme] .tpl-meta,
+  :root[data-theme] .search-input,
+  :root[data-theme] .filter { background: var(--surface); }
+  :root[data-theme] .topbar { background: var(--v2-topbar-bg); }
+  :root[data-theme] .sidebar { background: var(--v2-sidebar-bg); }
+}
+/* Users who ask their system for less transparency get solid panels. */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme] body { background: var(--bg); }
+  :root[data-theme] .card,
+  :root[data-theme] .tpl-form,
+  :root[data-theme] .tpl-preview,
+  :root[data-theme] .wcag-preview,
+  :root[data-theme] .tpl-meta,
+  :root[data-theme] .search-input,
+  :root[data-theme] .filter {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-theme="light"] .tpl-form { background: var(--surface) !important; }
+  :root[data-theme] .topbar { background: var(--v2-topbar-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  :root[data-theme] .sidebar { background: var(--v2-sidebar-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
