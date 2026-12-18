@@ -196,6 +196,7 @@ body::after {
 .nav-item .nav-name {
   flex: 1; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  letter-spacing: 0.08em;
 }
 .nav-item .nav-tag {
   font-family: var(--font-mono);
@@ -477,7 +478,9 @@ body::after {
 /* CM domain + mockup repeater */
 .qa-cm-row {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  /* Five link fields plus the remove button: columns wrap to fit and are
+     always wide enough for the longest label on one line. */
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 10px;
   align-items: end;
   margin-bottom: 12px;
@@ -487,6 +490,13 @@ body::after {
   border: 1px solid var(--border);
 }
 .qa-cm-row .field { margin-bottom: 0; }
+.qa-cm-row .field-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  letter-spacing: 0.08em;
+}
+.qa-cm-row .qa-row-remove { justify-self: start; }
+/* Space between "Add another CM instance" and the next field */
+[data-qa-add-cm] { margin-bottom: 18px; }
 .qa-row-remove {
   height: 38px;
   width: 38px;
