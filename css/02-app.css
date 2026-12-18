@@ -196,6 +196,7 @@ body::after {
 .nav-item .nav-name {
   flex: 1; min-width: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  letter-spacing: 0.08em;
 }
 .nav-item .nav-tag {
   font-family: var(--font-mono);
@@ -310,6 +311,8 @@ body::after {
   margin-top: 6px;
   line-height: 1.45;
 }
+/* Platform Support: rule reminder above the people pickers */
+.tpl-form .ps-note { margin: 0 0 14px; }
 .tpl-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -477,7 +480,9 @@ body::after {
 /* CM domain + mockup repeater */
 .qa-cm-row {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  /* Five link fields plus the remove button: columns wrap to fit and are
+     always wide enough for the longest label on one line. */
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 10px;
   align-items: end;
   margin-bottom: 12px;
@@ -487,6 +492,13 @@ body::after {
   border: 1px solid var(--border);
 }
 .qa-cm-row .field { margin-bottom: 0; }
+.qa-cm-row .field-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  letter-spacing: 0.08em;
+}
+.qa-cm-row .qa-row-remove { justify-self: start; }
+/* Space between "Add another CM instance" and the next field */
+[data-qa-add-cm] { margin-bottom: 18px; }
 .qa-row-remove {
   height: 38px;
   width: 38px;
@@ -2638,3 +2650,45 @@ body.drawer-open { overflow: hidden; }
   .user-chip #user-email { display: none; }
   .drag-hint { display: none !important; }
 }
+
+/* ─── Template dropdowns: own chevron, inset from the right border ─── */
+/* !important because the light-theme rules above set the background
+   shorthand with !important, which would otherwise remove the arrow. */
+[data-theme] .tpl-form select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 42px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%233D4A7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+  background-size: 14px 14px !important;
+  text-overflow: ellipsis;
+}
+[data-theme="dark"] .tpl-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A9B6D6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
+}
+
+/* ─── Email templates: required fields ─────────────────────────────── */
+/* A small asterisk on required labels, and a pink outline plus
+   "Required" note when Generate is clicked with the field empty. */
+.tpl-form .field:has([data-req]) > .field-label::after {
+  content: " *";
+  color: var(--req-color, #E11A77);
+}
+.tpl-form .field.is-invalid > .field-label { color: var(--req-color, #E11A77) !important; }
+[data-theme] .tpl-form .field.is-invalid input,
+[data-theme] .tpl-form .field.is-invalid select,
+[data-theme] .tpl-form .field.is-invalid textarea {
+  border-color: var(--req-color, #E11A77) !important;
+  box-shadow: 0 0 0 3px rgba(225, 26, 119, 0.18) !important;
+}
+.tpl-form .field.is-invalid::after {
+  content: "Required";
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--req-color, #E11A77);
+}
+/* Lighter pink on dark backgrounds so the text keeps its contrast. */
+[data-theme="dark"] .tpl-form { --req-color: #FF6BAA; }

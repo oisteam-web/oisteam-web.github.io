@@ -58,6 +58,7 @@ V2-specific files:
 | `css/05-tips-tricks.css` | Tips & Tricks host styles (was `<style id="tnt-styles">`) |
 | `css/06-tips-overrides.css` | Tips & Tricks font/theme overrides |
 | `css/07-v2-theme.css` | V2 design (TrustArc brand palette); overrides 01–06 |
+| `css/08-glass.css` | Embossed glass look for light and dark themes; loaded last. Remove its link in `index.html` to turn it off |
 
 ### JS — plain `<script src>`, no modules
 

@@ -43,7 +43,9 @@ function formatLongDate(s) {
  *   title, desc, icon,
  *   sendTo, copyTo, note,             // optional meta strip
  *   hasSubject (bool),                // shows a subject line above the preview body
- *   formHTML (string),                // raw form fields HTML
+ *   formHTML (string),                // raw form fields HTML; add data-req to a
+ *                                     // field to make it required (highlighted
+ *                                     // when empty on Generate, if visible)
  *   onGenerate(formEl) → { subject?, body },  // returns the rendered email
  *   applyDefaults(formEl)?,           // called on mount + after clear
  *   onMount(formEl, container)?       // wire up extra interactive bits (dynamic field adds etc.)
@@ -115,8 +117,40 @@ function buildEmailTemplate(slug, opts) {
         if (copySubBtn) copySubBtn.disabled = true;
       };
 
+      // Required fields: anything marked data-req that is visible and empty.
+      const fieldOf = el => el.closest('.field') || el.parentElement;
+      const clearInvalid = el => {
+        fieldOf(el).classList.remove('is-invalid');
+        el.removeAttribute('aria-invalid');
+      };
+      const clearAllInvalid = () => form.querySelectorAll('[data-req]').forEach(clearInvalid);
+      const markMissing = () => {
+        clearAllInvalid();
+        const missing = [...form.querySelectorAll('[data-req]')]
+          .filter(el => el.offsetParent !== null && !String(el.value || '').trim());
+        missing.forEach(el => {
+          fieldOf(el).classList.add('is-invalid');
+          el.setAttribute('aria-invalid', 'true');
+        });
+        return missing;
+      };
+      // The highlight goes away as soon as the field is filled in.
+      const onFill = e => {
+        const el = e.target.closest('[data-req]');
+        if (el && String(el.value || '').trim()) clearInvalid(el);
+      };
+      form.addEventListener('input', onFill);
+      form.addEventListener('change', onFill);
+
       form.addEventListener('submit', e => {
         e.preventDefault();
+        const missing = markMissing();
+        if (missing.length) {
+          missing[0].focus();
+          flash(missing.length === 1 ? 'Please fill in the highlighted required field.'
+                                     : `Please fill in the ${missing.length} highlighted required fields.`);
+          return;
+        }
         const result = opts.onGenerate(form);
         if (!result) { flash('Please fill in the required fields.'); return; }
         body.innerHTML = result.body || '';
@@ -128,6 +162,7 @@ function buildEmailTemplate(slug, opts) {
 
       clearBtn.addEventListener('click', () => {
         form.reset();
+        clearAllInvalid();
         if (opts.applyDefaults) opts.applyDefaults(form);
         resetPreview();
         flash('Fields cleared.');
@@ -228,13 +263,32 @@ const OIS_MEMBERS = [
 const QA_ROSTER = [
   ['antonio.canillas@trustarc.com', 'AACJ'],
   ['archel.escaro@trustarc.com',    'ASE'],
+  ['carlyn.orio@trustarc.com',      'CCMO'],
   ['jess.ocon@trustarc.com',        'JRGO'],
   ['jim.batumalake@trustarc.com',   'JLRB'],
-  ['stephen.terez@trustarc.com',    'SBT'],
-  ['mike.cole@trustarc.com',        'MECMC'],
   ['kristian.kawaling@trustarc.com','KJAK'],
-  ['pearlie.navaja@trustarc.com','PLN'],
+  ['mike.cole@trustarc.com',        'MECMC'],
+  ['pearlie.navaja@trustarc.com',   'PLN'],
+  ['stephen.terez@trustarc.com',    'SBT'],
 ];
+// TAM / ATAM dropdown. Taken from Salesforce: active users set as TAM or
+// Backup TAM on 10+ accounts (December 2026), adjusted by the team.
+// Add or remove names here; anyone missing can be typed in with "Other".
+const TAM_LIST = [
+  'Amit Lath', 'Carmen Chan', 'Cherry Landiza', 'Denner Galhardi',
+  'Djanine Tara Tomelden', 'Fayne Bagaipo', 'Gioly Bacang',
+  'Glenn Samporna', 'Haissam Yebahi', 'Jade Lagasca', 'Joshua Silao',
+  'Junno Mutia', 'Ken Du', 'Kripa Joshi', 'Leticia De Souza',
+  'Lucas Monteiro', 'Matthew Dunn', 'Matthew Seiwert', 'Nicole Valle',
+  'Nilmark Arcaya', 'Radu Turcu', 'Tavlin Sekhon',
+];
+
+// Everyone who can file a request: OIS members plus QAs, no duplicates.
+const PS_REQUESTERS = [...OIS_MEMBERS, ...QA_ROSTER]
+  .filter(([email], i, all) => all.findIndex(([e]) => e === email) === i)
+  .sort((a, b) => a[0].localeCompare(b[0]));
+const psPersonOptions = list =>
+  list.map(([email, code]) => `<option value="${email}|${code}">${code} — ${email}</option>`).join('');
 
 buildEmailTemplate('platform-support', {
   title: 'Platform Support Template',
@@ -246,57 +300,123 @@ buildEmailTemplate('platform-support', {
   formHTML: `
     <div class="field">
       <label class="field-label" for="ps-subject">Subject</label>
-      <select id="ps-subject" name="subject">
+      <select id="ps-subject" name="subject" data-req>
         <option value="">— Select —</option>
         <option value="OIS Access Provision">OIS Access Provision</option>
         <option value="OIS Access Provision India Server">OIS Access Provision India Server</option>
+        <option value="Additional Reviewer Access">OIS Access Provision – Additional Reviewer</option>
         <option value="Additional Web Site Url Limit">Additional Web Site URL Limit</option>
         <option value="Enable WCAG Template">Enable WCAG Template</option>
       </select>
     </div>
-    <div class="field-row">
-      <div class="field">
-        <label class="field-label" for="ps-product">Case product</label>
-        <select id="ps-product" name="product">
-          <option value="CCMAdv">CCM Advanced</option>
-          <option value="CCMAdv (Consolidated)">CCM Advanced (Consolidated)</option>
-          <option value="SSCCM">CCM Advanced with Self-Service View</option>
-          <option value="CCMPro">CCM Professional</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field-label" for="ps-account">Account name</label>
-        <input type="text" id="ps-account" name="account" />
-      </div>
-    </div>
-    <div class="field" data-ps-row="urlLimit" style="display:none;">
-      <label class="field-label" for="ps-urlLimit">Website URL limit</label>
-      <input type="number" id="ps-urlLimit" name="urlLimit" min="1" />
-    </div>
-    <div class="field" data-ps-row="oisMember">
-      <label class="field-label" for="ps-oisMember">OIS member</label>
-      <select id="ps-oisMember" name="oisMember">
-        <option value="">— Select —</option>
-        ${OIS_MEMBERS.map(([email, code]) => `<option value="${email}|${code}">${code} — ${email}</option>`).join('')}
+    <div class="field">
+      <label class="field-label" for="ps-product">Case product</label>
+      <select id="ps-product" name="product" data-req>
+        <option value="CCMAdv">CCM Advanced</option>
+        <option value="CCMAdv (Consolidated)">CCM Advanced (Consolidated)</option>
+        <option value="SSCCM">CCM Advanced with Self-Service View</option>
+        <option value="CCMPro">CCM Professional</option>
       </select>
     </div>
     <div class="field">
+      <label class="field-label" for="ps-account">Account name</label>
+      <input type="text" id="ps-account" name="account" data-req />
+    </div>
+    <div class="field" data-ps-row="urlLimit" style="display:none;">
+      <label class="field-label" for="ps-urlLimit">Website URL limit</label>
+      <input type="number" id="ps-urlLimit" name="urlLimit" data-req min="1" />
+    </div>
+    <p class="tpl-meta-note ps-note" data-ps-row="accessNote">Request access only for the assigned OIS and the QA of the week. A backup QA or peer reviewer files their own request with the reason, using <strong>OIS Access Provision – Additional Reviewer</strong>.</p>
+    <div class="field-row" data-ps-row="oisMember">
+      <div class="field">
+        <label class="field-label" for="ps-oisMember">Assigned OIS</label>
+        <select id="ps-oisMember" name="oisMember" data-req>
+          <option value="">— Select —</option>
+          ${psPersonOptions(OIS_MEMBERS)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="ps-qaWeek">QA of the week</label>
+        <select id="ps-qaWeek" name="qaWeek" data-req>
+          <option value="">— Select —</option>
+          ${psPersonOptions(QA_ROSTER)}
+        </select>
+      </div>
+    </div>
+    <div data-ps-row="reviewer" style="display:none;">
+      <p class="tpl-meta-note ps-note">For a backup QA or peer reviewer requesting their own access. The reason is included in the email so the extra access is documented.</p>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="ps-requester">Your name</label>
+          <select id="ps-requester" name="requester" data-req>
+            <option value="">— Select —</option>
+            ${psPersonOptions(PS_REQUESTERS)}
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ps-role">Role</label>
+          <select id="ps-role" name="role" data-req>
+            <option value="Backup QA">Backup QA</option>
+            <option value="Peer Reviewer">Peer reviewer</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="ps-server">Server</label>
+          <select id="ps-server" name="server" data-req>
+            <option value="Standard">Standard</option>
+            <option value="India Server">India server</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ps-caseOwner">Assigned OIS</label>
+          <select id="ps-caseOwner" name="caseOwner" data-req>
+            <option value="">— Select —</option>
+            ${psPersonOptions(OIS_MEMBERS)}
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="ps-reason">Reason for additional access</label>
+        <textarea id="ps-reason" name="reason" data-req rows="3" placeholder="e.g. QA of the week is on leave; covering the QA for this case"></textarea>
+      </div>
+    </div>
+    <div class="field">
       <label class="field-label" for="ps-tam">TAM / ATAM</label>
-      <input type="text" id="ps-tam" name="tam" />
+      <select id="ps-tam" name="tam" data-req>
+        <option value="">— Select —</option>
+        ${TAM_LIST.map(n => `<option value="${n}">${n}</option>`).join('')}
+        <option value="__other">Other (type name)</option>
+      </select>
+    </div>
+    <div class="field" data-ps-row="tamOther" style="display:none;">
+      <label class="field-label" for="ps-tamOther">TAM / ATAM name</label>
+      <input type="text" id="ps-tamOther" name="tamOther" data-req />
     </div>
   `,
   onMount(form) {
     const sub = form.querySelector('#ps-subject');
     const urlRow = form.querySelector('[data-ps-row="urlLimit"]');
     const oisRow = form.querySelector('[data-ps-row="oisMember"]');
+    const noteRow = form.querySelector('[data-ps-row="accessNote"]');
+    const revRow = form.querySelector('[data-ps-row="reviewer"]');
+    const tamSel = form.querySelector('#ps-tam');
+    const tamOtherRow = form.querySelector('[data-ps-row="tamOther"]');
     function refresh() {
+      tamOtherRow.style.display = tamSel.value === '__other' ? '' : 'none';
       const v = sub.value;
       const showUrl = v === 'Additional Web Site Url Limit';
       const showOis = v === 'OIS Access Provision' || v === 'OIS Access Provision India Server';
       urlRow.style.display = showUrl ? '' : 'none';
       oisRow.style.display = showOis ? '' : 'none';
+      noteRow.style.display = showOis ? '' : 'none';
+      revRow.style.display = v === 'Additional Reviewer Access' ? '' : 'none';
     }
     sub.addEventListener('change', refresh);
+    tamSel.addEventListener('change', refresh);
+    // "Clear fields" resets the subject; hide its extra fields after the reset.
+    form.addEventListener('reset', () => setTimeout(refresh));
     refresh();
   },
   onGenerate(form) {
@@ -305,21 +425,14 @@ buildEmailTemplate('platform-support', {
     if (!subject) return null;
     const product = d.product || '';
     const account = (d.account || '').trim();
-    const tam = (d.tam || '').trim();
+    // Greet the TAM by first name; a name typed under "Other" is used as is.
+    const tam = d.tam === '__other' ? (d.tamOther || '').trim() : (d.tam || '').split(' ')[0];
     const urlLimit = (d.urlLimit || '').trim();
     const [oisEmail, oisCode] = (d.oisMember || '').split('|');
 
-    const qaBlock = QA_ROSTER.map(([email, code]) => `
-- ${email}<br>First Name: OIS Team<br>Last Name: ${code}<br>`).join('<br>');
-
-    const accessBody = (extraTitle) => `Hi Platform Support Team,<br><br>
-Please confirm whether the following users currently have access and the necessary permissions to perform CCM modifications for the <strong>${esc(account)}</strong> account based on the client's requirements.<br><br>
-Additionally, please confirm if this is the correct account that we should <strong>switch to</strong> when performing the modifications in the platform.<br><br>
-<strong>Case Owner:</strong><br>
-- ${esc(oisEmail || '')}<br>First Name: OIS Team<br>Last Name: ${esc(oisCode || '')}<br>
-<br>---------------------------------<br><br>
-<strong>QAs:</strong><br>${qaBlock}<br>
-If access is not yet granted, kindly assign the following roles and permissions:<br>
+    const [qaEmail, qaCode] = (d.qaWeek || '').split('|');
+    const person = (email, code) => `- ${esc(email || '')}<br>First Name: OIS Team<br>Last Name: ${esc(code || '')}<br>`;
+    const rolesBlock = `If access is not yet granted, kindly assign the following roles and permissions:<br>
 Dashboard: Program Manager<br>
 Cookie Consent Manager: Super Admin<br>
 EU OBA Portal: Super Admin<br>
@@ -327,11 +440,42 @@ Cookie Consent Manager Reporting: User<br>
 WMM: Internal<br><br>
 Hi ${esc(tam)}, for your information.`;
 
-    if (subject === 'OIS Access Provision') {
-      return { subject: `OIS Access Provision [${product}] – ${account}`, body: accessBody() };
+    // Access is requested only for the assigned OIS and the QA of the
+    // week. Backup QAs and peer reviewers use "Additional Reviewer Access".
+    const accessBody = () => {
+      const same = oisEmail === qaEmail;
+      const people = same
+        ? `<strong>Case Owner / QA of the Week:</strong><br>${person(oisEmail, oisCode)}`
+        : `<strong>Case Owner:</strong><br>${person(oisEmail, oisCode)}
+<br>---------------------------------<br><br>
+<strong>QA of the Week:</strong><br>${person(qaEmail, qaCode)}`;
+      return `Hi Platform Support Team,<br><br>
+Please confirm whether the following ${same ? 'user currently has' : 'users currently have'} access and the necessary permissions to perform CCM modifications for the <strong>${esc(account)}</strong> account based on the client's requirements.<br><br>
+Additionally, please confirm if this is the correct account that we should <strong>switch to</strong> when performing the modifications in the platform.<br><br>
+${people}<br>
+${rolesBlock}`;
+    };
+
+    if (subject === 'OIS Access Provision' || subject === 'OIS Access Provision India Server') {
+      if (!oisEmail || !qaEmail) return null;
+      return { subject: `${subject} [${product}] – ${account}`, body: accessBody() };
     }
-    if (subject === 'OIS Access Provision India Server') {
-      return { subject: `OIS Access Provision India Server [${product}] – ${account}`, body: accessBody() };
+    if (subject === 'Additional Reviewer Access') {
+      const [reqEmail, reqCode] = (d.requester || '').split('|');
+      const [ownEmail] = (d.caseOwner || '').split('|');
+      const reason = (d.reason || '').trim();
+      const role = d.role || 'Backup QA';
+      if (!reqEmail || !reason) return null;
+      const server = d.server === 'India Server' ? ' India Server' : '';
+      return {
+        subject: `OIS Access Provision${server} – ${role} [${product}] – ${account}`,
+        body: `Hi Platform Support Team,<br><br>
+I am the <strong>${esc(role)}</strong> for the <strong>${esc(account)}</strong> account${ownEmail ? ` (assigned OIS: ${esc(ownEmail)})` : ''}. Please confirm whether I currently have access and the necessary permissions to perform CCM modifications for this account.<br><br>
+<strong>Reason for additional access:</strong> ${esc(reason).replace(/\n/g, '<br>')}<br><br>
+Additionally, please confirm if this is the correct account that we should <strong>switch to</strong> when performing the modifications in the platform.<br><br>
+<strong>${esc(role)}:</strong><br>${person(reqEmail, reqCode)}<br>
+${rolesBlock}`
+      };
     }
     if (subject === 'Additional Web Site Url Limit') {
       return {
@@ -365,7 +509,7 @@ buildEmailTemplate('qa-template', {
     <div class="field-row">
       <div class="field">
         <label class="field-label" for="qa-checker">QA checker</label>
-        <select id="qa-checker" name="qaChecker">
+        <select id="qa-checker" name="qaChecker" data-req>
           <option value="">— Select QA —</option>
           <option value="Archel">Archel Escaro</option>
           <option value="Tony">Antonio Canillas</option>
