@@ -234,6 +234,7 @@ const QA_ROSTER = [
   ['mike.cole@trustarc.com',        'MECMC'],
   ['kristian.kawaling@trustarc.com','KJAK'],
   ['pearlie.navaja@trustarc.com','PLN'],
+  ['carlyn.orio@trustarc.com',     'CCMO'],
 ];
 // Everyone who can file a request: OIS members plus QAs, no duplicates.
 const PS_REQUESTERS = [...OIS_MEMBERS, ...QA_ROSTER]

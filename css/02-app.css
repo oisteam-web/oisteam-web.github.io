@@ -2650,3 +2650,20 @@ body.drawer-open { overflow: hidden; }
   .user-chip #user-email { display: none; }
   .drag-hint { display: none !important; }
 }
+
+/* ─── Template dropdowns: own chevron, inset from the right border ─── */
+/* !important because the light-theme rules above set the background
+   shorthand with !important, which would otherwise remove the arrow. */
+[data-theme] .tpl-form select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 42px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%233D4A7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+  background-size: 14px 14px !important;
+  text-overflow: ellipsis;
+}
+[data-theme="dark"] .tpl-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A9B6D6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") !important;
+}
