@@ -260,6 +260,7 @@ function buildStyles(t) {
     line-height: 1.5;
     margin: 0 0 3.5px;
     font-weight: 600;
+    text-transform: uppercase;
 }
 
 .tc-right {
@@ -577,7 +578,7 @@ function buildMarkup({ verbiage, acceptLabel, declineLabel, moreInfoLabel }) {
                 <p id="truste-repop-msg"></p>
             </div>
             <div id="tc-verbiage">
-                <h2 role="heading" aria-level="2">{{[WE VALUE YOUR PRIVACY]}}</h2>
+                <h2 role="heading" aria-level="2">{{[We Value Your Privacy]}}</h2>
                 ${verbiage}
             </div>
         </div>
